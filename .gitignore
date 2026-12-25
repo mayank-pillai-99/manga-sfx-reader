@@ -1,0 +1,24 @@
+# Manga109 images are gated and must never be committed.
+data/*
+!data/README.md
+*.jpg
+*.jpeg
+*.png
+*.webp
+# weights and run outputs
+*.pt
+*.pth
+*.ckpt
+*.onnx
+runs/
+.venv/
+__pycache__/
+*.egg-info/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+# written by next dev
+web/AGENTS.md
+web/CLAUDE.md
