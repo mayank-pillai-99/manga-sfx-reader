@@ -1,6 +1,6 @@
 """Score a predictions file against the COO annotations.
 
-    python -m sfxread.evaluate predictions.json --split test
+    sfxread-eval predictions.json --split test
 
 Predictions are JSON, one entry for every page in the split (empty lists are fine):
 
@@ -11,6 +11,9 @@ Predictions are JSON, one entry for every page in the split (empty lists are fin
 --match iou  scores a chained system: regions pair up by IoU, so errors compound.
 --match id   scores one stage in isolation, as the COO paper does: the stage was given the
              ground-truth regions, and each prediction reuses the ground-truth region id.
+
+"Word losses" puts each ground-truth word the system got wrong down to the first stage that
+broke it: a fragment not detected, else a wrong joined reading, else a wrong link.
 """
 
 import argparse
@@ -74,8 +77,13 @@ def parse_predictions(raw: dict, truth: dict[str, Page]) -> dict[str, Page]:
         raise ValueError(f"{len(missing)} pages missing, {len(unknown)} unknown, e.g. {sorted(missing | unknown)[:3]}")
     pages = {}
     for key, entry in raw.items():
-        regions = [Region(r["id"], [tuple(p) for p in r["polygon"]], r["text"]) for r in entry["regions"]]
-        links = [tuple(link) for link in entry["links"]]
+        try:
+            regions = [Region(r["id"], [(float(x), float(y)) for x, y in r["polygon"]], r["text"]) for r in entry["regions"]]
+            links = [tuple(link) for link in entry["links"]]
+        except (KeyError, TypeError, ValueError) as e:
+            raise ValueError(f"{key}: not in the predictions format ({type(e).__name__}: {e})") from e
+        if any(len(r.polygon) < 3 or not isinstance(r.text, str) for r in regions):
+            raise ValueError(f"{key}: a region needs 3+ points and a text string")
         ids = [r.id for r in regions]
         used = [i for link in links for i in link]
         if len(set(ids)) != len(ids):
@@ -88,6 +96,7 @@ def parse_predictions(raw: dict, truth: dict[str, Page]) -> dict[str, Page]:
 
 def evaluate(truth: dict[str, Page], pred: dict[str, Page], match=match_by_iou) -> dict:
     n = dict.fromkeys(("det", "det_p", "det_t", "rec", "link", "link_p", "link_t", "e2e", "e2e_p", "e2e_t"), 0)
+    losses = dict.fromkeys(("detection", "recognition", "link"), 0)
     for key, t in truth.items():
         p = pred[key]
         matches = match(t.regions, p.regions)
@@ -107,16 +116,44 @@ def evaluate(truth: dict[str, Page], pred: dict[str, Page], match=match_by_iou) 
 
         truth_words = dict(words(t.regions, t.links))
         pred_words = words(p.regions, p.links)
-        n["e2e"] += sum(truth_words.get(to_truth(ids)) == text for ids, text in pred_words)
+        correct = {to_truth(ids) for ids, text in pred_words if truth_words.get(to_truth(ids)) == text}
+        n["e2e"] += len(correct)
         n["e2e_p"] += len(pred_words)
         n["e2e_t"] += len(truth_words)
+
+        read = {matches[r.id]: r.text for r in p.regions if r.id in matches}
+        for ids, text in truth_words.items():
+            if ids in correct:
+                continue
+            if any(i not in read for i in ids):
+                losses["detection"] += 1
+            elif "".join(read[i] for i in ids) != text:
+                losses["recognition"] += 1
+            else:
+                losses["link"] += 1
     return {
         "detection": prh(n["det"], n["det_p"], n["det_t"]),
         # Accuracy over matched regions. With --match id and every region predicted, this is the paper's accuracy.
         "recognition": {"accuracy": 100 * n["rec"] / n["det"] if n["det"] else 0.0, "correct": n["rec"], "matched": n["det"]},
         "link": prh(n["link"], n["link_p"], n["link_t"]),
         "end_to_end": prh(n["e2e"], n["e2e_p"], n["e2e_t"]),
+        "word_losses": losses,
     }
+
+
+def table(result: dict) -> str:
+    def row(name, m):
+        return f"{name:<12}{m['P']:7.2f}{m['R']:7.2f}{m['H']:7.2f}   {m['correct']} correct, {m['predicted']} predicted, {m['truth']} true"
+
+    rec, lost = result["recognition"], result["word_losses"]
+    return "\n".join([
+        f"{'':12}{'P':>7}{'R':>7}{'Hmean':>7}",
+        row("detection", result["detection"]),
+        row("link", result["link"]),
+        row("end to end", result["end_to_end"]),
+        f"recognition accuracy {rec['accuracy']:.2f}   {rec['correct']} of {rec['matched']} matched regions",
+        "word losses          " + ", ".join(f"{k} {v}" for k, v in lost.items()) + f", of {result['end_to_end']['truth']} words",
+    ])
 
 
 def main() -> None:
@@ -124,12 +161,19 @@ def main() -> None:
     ap.add_argument("predictions", type=Path)
     ap.add_argument("--split", choices=SPLITS, default="test")
     ap.add_argument("--match", choices=("iou", "id"), default="iou")
-    ap.add_argument("--coo", type=Path, default=DEFAULT_ROOT)
+    ap.add_argument("--coo", type=Path, default=DEFAULT_ROOT, help="folder made by scripts/fetch_coo.sh")
+    ap.add_argument("--json", action="store_true", help="print JSON instead of a table")
     args = ap.parse_args()
-    truth = load_split(args.coo, args.split)
-    pred = parse_predictions(json.loads(args.predictions.read_text(encoding="utf-8")), truth)
+    try:
+        truth = load_split(args.coo, args.split)
+        pred = parse_predictions(json.loads(args.predictions.read_text(encoding="utf-8")), truth)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"error: {e}")
     result = evaluate(truth, pred, match_by_iou if args.match == "iou" else match_by_id)
-    print(json.dumps({"split": args.split, "match": args.match, "pages": len(truth), **result}, indent=2))
+    if args.json:
+        print(json.dumps({"split": args.split, "match": args.match, "pages": len(truth), **result}, indent=2))
+    else:
+        print(f"{args.split} split, {len(truth)} pages, matched by {args.match}\n\n{table(result)}")
 
 
 if __name__ == "__main__":
