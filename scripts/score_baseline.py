@@ -2,37 +2,19 @@
 
     python scripts/score_baseline.py          # writes results/baseline.json and prints it
 
-Published scores are the single-model rows of the leaderboard in the COO README.
+Published scores are the single-model rows of the leaderboard in the COO GitHub README. The paper itself reports
+averages of three trials, which are different numbers: 67.8, 81.0 and 72.7 (its Tables 2, 3 and 4).
 """
 
 import json
-import random
 from dataclasses import replace
 
-from sfxread.coo import Region, load_split
+from chain import OUT, interval, load, page_counts, truth, valid
+from sfxread.coo import Region
 from sfxread.evaluate import DEFAULT_ROOT, evaluate, match_by_id, match_by_iou, parse_predictions, prh, table
 
-OUT = DEFAULT_ROOT.parent / "baseline" / "out"
 RESULTS = DEFAULT_ROOT.parents[1] / "results" / "baseline.json"
 PUBLISHED = {"detection": 68.0, "recognition": 81.2, "link": 70.2}
-
-truth = load_split(DEFAULT_ROOT, "test")
-
-
-def load(name):
-    pages = json.loads((OUT / f"test_{name}.json").read_text(encoding="utf-8"))["pages"]
-    assert pages.keys() == truth.keys(), f"{name} does not cover the test split"
-    return pages
-
-
-def valid(links):
-    """The linker can emit one-fragment, unknown or reused links. A chain has to drop those."""
-    kept, used = [], set()
-    for link in map(tuple, links):
-        if len(link) > 1 and None not in link and len(set(link)) == len(link) and not used & set(link):
-            kept.append(link)
-            used |= set(link)
-    return kept
 
 
 def link_score(raw, matches=None):
@@ -59,15 +41,6 @@ def link_score_authors(raw):
 
 def with_text(regions, texts):
     return [replace(r, text=texts.get(r.id, "")) for r in regions]
-
-
-def interval(pred, pick, n=1000):
-    """95% bootstrap interval over pages."""
-    rng = random.Random(0)
-    per_page = [pick(evaluate({k: truth[k]}, {k: pred[k]})) for k in truth]
-    counts = [(m["correct"], m["predicted"], m["truth"]) for m in per_page]
-    scores = sorted(prh(*map(sum, zip(*rng.choices(counts, k=len(counts)))))["H"] for _ in range(n))
-    return [scores[int(n * 0.025)], scores[int(n * 0.975)]]
 
 
 read_truth, read_detected = load("read_truth"), load("read_detected")
@@ -123,19 +96,6 @@ unlinked = {k: page(k, with_text(found[k], read_detected[k]), []) for k in truth
 no_linker = evaluate(truth, unlinked)["end_to_end"]
 ladder["(real detector and reader, no linker)"] = no_linker["H"]
 
-# Is the linker's effect real? Resample pages, scoring the same pages with and without it.
-def end_to_end_counts(pred):
-    per_page = [evaluate({k: truth[k]}, {k: pred[k]})["end_to_end"] for k in truth]
-    return [(m["correct"], m["predicted"], m["truth"]) for m in per_page]
-
-
-both, rng = list(zip(end_to_end_counts(real), end_to_end_counts(unlinked))), random.Random(0)
-deltas = []
-for _ in range(1000):
-    a, b = zip(*rng.choices(both, k=len(both)))
-    deltas.append(prh(*map(sum, zip(*a)))["H"] - prh(*map(sum, zip(*b)))["H"])
-deltas.sort()
-
 # What the chained linker joins. A detected region that matches no true region is a false positive.
 joins = {"correct": 0, "real regions, wrong link": 0, "includes a false positive": 0}
 for k in truth:
@@ -147,8 +107,8 @@ for k in truth:
 true_links = [(k, link) for k, p in truth.items() for link in p.links]
 result = {
     "split": "test", "pages": len(truth), "published": PUBLISHED, "alone": alone, "chained": full,
-    "chained_end_to_end_95": interval(real, lambda r: r["end_to_end"]),
-    "chained_link_95": interval(real, lambda r: r["link"]),
+    "chained_end_to_end_95": interval(page_counts(real)),
+    "chained_link_95": interval(page_counts(real, "link")),
     "same_regions_read": same_regions,
     "link_by_input": {"true regions, true text": link_score(link_tt), "true regions, read text": link_score(link_tr),
                       "detected regions, read text": link_score(link_dr, matches)},
@@ -156,7 +116,7 @@ result = {
     "malformed_links_dropped": sum(len(v) for v in link_dr.values()) - sum(len(p["links"]) for p in chain.values()),
     "ladder": ladder,
     "without_linker": no_linker,
-    "linker_effect": {"H": ladder["real detector, reader and linker"] - no_linker["H"], "95%": [deltas[25], deltas[975]],
+    "linker_effect": {"H": ladder["real detector, reader and linker"] - no_linker["H"], "95%": interval(page_counts(real), page_counts(unlinked)),
                       "correct words": full["end_to_end"]["correct"] - no_linker["correct"],
                       "predicted words": full["end_to_end"]["predicted"] - no_linker["predicted"]},
     "chained_links_made": joins,

@@ -1,8 +1,11 @@
 """Run the COO authors' released models on one split, one stage per command.
 
     data/baseline/.venv/bin/python baseline/run.py detect
-    data/baseline/.venv/bin/python baseline/run.py read  --regions truth|detected
-    data/baseline/.venv/bin/python baseline/run.py link  --regions truth|detected --texts truth|read
+    data/baseline/.venv/bin/python baseline/run.py read  --regions truth|detected|DBpp|small
+    data/baseline/.venv/bin/python baseline/run.py link  --regions truth|detected|DBpp|small --texts truth|read
+
+`detected` is the MTSv3 detector run by the first command. Any other name reads that detector's saved regions from
+data/baseline/out/<split>_<name>.json: `DBpp` from baseline/dbnetpp.py, `small` from detector/predict.py.
 
 Results are cached as JSON in data/baseline/out. `scripts/score_baseline.py` turns them into scores.
 """
@@ -35,7 +38,7 @@ def load(name):
 def regions_for(source, split, truth):
     if source == "truth":
         return {k: [{"id": r.id, "polygon": r.polygon} for r in p.regions] for k, p in truth.items()}
-    return load(f"{split}_detected")
+    return load(f"{split}_{source}")
 
 
 def bounds(polygon):
@@ -48,7 +51,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=("detect", "read", "link"))
     ap.add_argument("--split", default="test")
-    ap.add_argument("--regions", choices=("truth", "detected"), default="truth")
+    ap.add_argument("--regions", default="truth")
     ap.add_argument("--texts", choices=("truth", "read"), default="truth")
     ap.add_argument("--label-rotation", action="store_true",
                     help="read --regions truth the way the authors' test loader does: it turns tall crops by 90 degrees when "
