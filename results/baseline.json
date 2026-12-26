@@ -1,0 +1,151 @@
+{
+  "split": "test",
+  "pages": 949,
+  "published": {
+    "detection": 68.0,
+    "recognition": 81.2,
+    "link": 70.2
+  },
+  "alone": {
+    "detection": {
+      "P": 70.14150943396227,
+      "R": 65.94235033259423,
+      "H": 67.97714285714285,
+      "correct": 4461,
+      "predicted": 6360,
+      "truth": 6765
+    },
+    "recognition": {
+      "accuracy": 77.98965262379896,
+      "correct": 5276,
+      "matched": 6765
+    },
+    "link": {
+      "P": 72.67080745341616,
+      "R": 66.10169491525424,
+      "H": 69.23076923076924,
+      "correct": 117,
+      "predicted": 161,
+      "truth": 177
+    },
+    "recognition_with_label_hint": {
+      "accuracy": 81.21212121212122,
+      "correct": 5494,
+      "matched": 6765
+    },
+    "link_authors_counting": {
+      "P": 75.15527950310559,
+      "R": 66.85082872928176,
+      "H": 70.76023391812865,
+      "correct": 121,
+      "predicted": 161,
+      "truth": 181
+    }
+  },
+  "chained": {
+    "detection": {
+      "P": 70.14150943396227,
+      "R": 65.94235033259423,
+      "H": 67.97714285714285,
+      "correct": 4461,
+      "predicted": 6360,
+      "truth": 6765
+    },
+    "recognition": {
+      "accuracy": 73.45886572517372,
+      "correct": 3277,
+      "matched": 4461
+    },
+    "link": {
+      "P": 11.067193675889328,
+      "R": 15.819209039548024,
+      "H": 13.023255813953488,
+      "correct": 28,
+      "predicted": 253,
+      "truth": 177
+    },
+    "end_to_end": {
+      "P": 51.42951035162668,
+      "R": 47.59732360097323,
+      "H": 49.43926709840467,
+      "correct": 3130,
+      "predicted": 6086,
+      "truth": 6576
+    },
+    "word_losses": {
+      "detection": 2246,
+      "recognition": 1152,
+      "link": 48
+    }
+  },
+  "chained_end_to_end_95": [
+    47.68201370081249,
+    51.05625252934035
+  ],
+  "chained_link_95": [
+    8.98876404494382,
+    17.69041769041769
+  ],
+  "same_regions_read": {
+    "regions": 4461,
+    "true crop": 79.13023985653442,
+    "detected crop": 73.45886572517372
+  },
+  "link_by_input": {
+    "true regions, true text": {
+      "P": 72.67080745341616,
+      "R": 66.10169491525424,
+      "H": 69.23076923076924,
+      "correct": 117,
+      "predicted": 161,
+      "truth": 177
+    },
+    "true regions, read text": {
+      "P": 51.06382978723404,
+      "R": 54.23728813559322,
+      "H": 52.602739726027394,
+      "correct": 96,
+      "predicted": 188,
+      "truth": 177
+    },
+    "detected regions, read text": {
+      "P": 9.556313993174061,
+      "R": 15.819209039548024,
+      "H": 11.914893617021278,
+      "correct": 28,
+      "predicted": 293,
+      "truth": 177
+    }
+  },
+  "links_with_every_fragment_detected": 54,
+  "malformed_links_dropped": 40,
+  "ladder": {
+    "perfect": 100.0,
+    "real detector": 67.22558608911659,
+    "real detector and reader": 49.340164570718834,
+    "real detector, reader and linker": 49.43926709840467,
+    "(real detector and reader, no linker)": 48.62399505256648
+  },
+  "without_linker": {
+    "P": 49.44968553459119,
+    "R": 47.82542579075425,
+    "H": 48.62399505256648,
+    "correct": 3145,
+    "predicted": 6360,
+    "truth": 6576
+  },
+  "linker_effect": {
+    "H": 0.8152720458381921,
+    "95%": [
+      0.5509298915296981,
+      1.072763895940902
+    ],
+    "correct words": -15,
+    "predicted words": -274
+  },
+  "chained_links_made": {
+    "correct": 28,
+    "real regions, wrong link": 29,
+    "includes a false positive": 196
+  }
+}

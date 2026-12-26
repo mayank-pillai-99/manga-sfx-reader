@@ -1,16 +1,54 @@
 # Status
 
-Phase 1, repo and evaluation harness: done. Nothing is blocked. Waiting for the go-ahead for Phase 2.
+Phase 2, baseline: done. Nothing is blocked. Waiting for the go-ahead for Phase 3.
 
 ## Done
 
 - Phase 0: repo scaffold, COO loader, demo shell, dataset facts confirmed.
 - Phase 1: `sfxread-eval` command and hand-built unit tests for the metrics.
+- Phase 2: the authors' released detector, reader and linker, run alone and chained on the 949 test pages, on an M3 Pro. Kaggle was not needed.
 - Access: full Manga109 (2026 release) approved and downloaded on 2026-12-26. The zip's SHA-256 matches Hugging Face. It is not in git.
 
 ## Numbers
 
-No model has been run. These come from the annotations.
+### Baseline: the authors' released models on the test split
+
+From `scripts/score_baseline.py`, saved in `results/baseline.json`. "Alone" means the other stages are given as ground truth.
+
+| Stage | Alone | Published | Chained |
+|---|---|---|---|
+| Detection Hmean | 67.98 | 68.0 | 67.98 |
+| Recognition accuracy | 77.99, or 81.21 with the label hint | 81.2 | 73.46, on the 4,461 matched regions |
+| Link Hmean | 69.23, or 70.76 with the authors' counting | 70.2 | 13.02 |
+| **End-to-end Hmean** | | none found | **49.44** (P 51.43, R 47.60) |
+
+The 95% interval for end to end is 47.7 to 51.1, resampling pages.
+
+- **Label hint:** the authors' test loader turns a tall crop by 90 degrees when its true text has 3 or more characters. The paper states this. A real system cannot know it, so the chain runs without it. It is worth 3.22 points.
+- **Counting:** the authors count a repeated link prediction as correct each time. This repo counts it once.
+
+End-to-end Hmean as real stages replace perfect ones:
+
+| Stages | Hmean |
+|---|---|
+| Everything perfect | 100 |
+| Real detector | 67.23 |
+| Real detector and reader | 49.34 |
+| Real detector, reader and linker | 49.44 |
+| Real detector and reader, no linker at all | 48.62 |
+
+What each stage loses to the one before it:
+
+- **Reader:** on the same 4,461 regions, accuracy falls from 79.13 on true crops to 73.46 on detected crops.
+- **Linker:** Hmean falls from 69.23 (true regions and text) to 52.60 (true regions, read text) to 13.02 (detected regions, read text).
+- Only 54 of the 177 true links have every fragment detected.
+- Of the 6,576 words, 2,246 are lost at detection, 1,152 at reading and 48 at linking.
+
+**The linker's gain is not from linking.** It adds 0.82 points (95% interval 0.55 to 1.07) but makes 15 fewer words correct. It gains because it joins false detections together, which leaves 274 fewer wrong words to count. Of the 253 links it makes, 196 include a false detection and 28 are correct.
+
+Not measured properly yet: latency. Some runs shared the GPU, so the times in the output files are not usable.
+
+### Annotations
 
 | Split | Volumes | Images | Regions | Links |
 |---|---|---|---|---|
@@ -43,4 +81,4 @@ Nothing.
 
 ## Decisions needed
 
-- Where Phase 2 may run. The authors' code is written for NVIDIA GPUs, which this Mac does not have. Plan: try it here first, and fall back to a private Kaggle notebook that downloads the images straight from Hugging Face.
+- Whether Phase 5 (the linker) should stay as planned. With this detector and reader, even perfect links add only 0.72 points over no linker (48.62 to 49.34). It matters for link Hmean, but hardly at all for end to end.
