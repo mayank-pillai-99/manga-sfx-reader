@@ -1,0 +1,513 @@
+{
+  "chains": {
+    "DBNet++ + authors' reader": {
+      "detection": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 60.052433229559234,
+        "worth_of_one_point": 0.6693416623386349,
+        "95%": [
+          0.6243243974755837,
+          0.7117033786479972
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 73.0295473437618
+      },
+      "recall": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 60.052433229559234,
+        "worth_of_one_point": 0.6514966547247212,
+        "95%": [
+          0.5890251787676951,
+          0.7059825588969965
+        ],
+        "stage_if_perfect": 94.9273837086929,
+        "end_to_end_if_perfect": 69.36457734330075
+      },
+      "precision": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 60.052433229559234,
+        "worth_of_one_point": 0.7191378302720296,
+        "95%": [
+          0.6834197895385645,
+          0.7509861716301274
+        ],
+        "stage_if_perfect": 85.57171853856563,
+        "end_to_end_if_perfect": 63.71128654463433
+      },
+      "reading": {
+        "stage_now": 75.88456216643606,
+        "end_to_end_now": 60.052433229559234,
+        "worth_of_one_point": 0.7641867380779247,
+        "95%": [
+          0.7441157747589864,
+          0.7828562378032436
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 78.38767819105358
+      },
+      "linking": {
+        "stage_now": 35.40372670807454,
+        "end_to_end_now": 60.052433229559234,
+        "worth_of_one_point": 0.022581432214713155,
+        "95%": [
+          0.012004009641876506,
+          0.03391895675636107
+        ],
+        "stage_if_perfect": 68.40148698884758,
+        "end_to_end_if_perfect": 60.649054142204825
+      }
+    },
+    "DBNet++ + fine-tuned manga-ocr": {
+      "detection": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 64.53459839685915,
+        "worth_of_one_point": 0.7446811553157103,
+        "95%": [
+          0.700880796991588,
+          0.7870440794218581
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 78.84963768115942
+      },
+      "recall": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 64.53459839685915,
+        "worth_of_one_point": 0.7364943262222291,
+        "95%": [
+          0.6800709974461995,
+          0.786824671322887
+        ],
+        "stage_if_perfect": 94.9273837086929,
+        "end_to_end_if_perfect": 74.87797875394774
+      },
+      "precision": {
+        "stage_now": 80.64079062724157,
+        "end_to_end_now": 64.53459839685915,
+        "worth_of_one_point": 0.7738319959912578,
+        "95%": [
+          0.7452289128559207,
+          0.7997774138519995
+        ],
+        "stage_if_perfect": 85.57171853856563,
+        "end_to_end_if_perfect": 68.48033269797263
+      },
+      "reading": {
+        "stage_now": 81.1227515319233,
+        "end_to_end_now": 64.53459839685915,
+        "worth_of_one_point": 0.7626548472336313,
+        "95%": [
+          0.73943478020314,
+          0.7835678573064494
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 78.94650744315393
+      },
+      "linking": {
+        "stage_now": 41.693811074918564,
+        "end_to_end_now": 64.53459839685915,
+        "worth_of_one_point": 0.016222888582225373,
+        "95%": [
+          0.005306570026682031,
+          0.027666971058379803
+        ],
+        "stage_if_perfect": 68.40148698884758,
+        "end_to_end_if_perfect": 64.9706457925636
+      }
+    },
+    "Mine, larger + authors' reader": {
+      "detection": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 54.35723377174374,
+        "worth_of_one_point": 0.7123179079997516,
+        "95%": [
+          0.6729373834255723,
+          0.7450690321652746
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 71.83938410446072
+      },
+      "recall": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 54.35723377174374,
+        "worth_of_one_point": 0.6997242088610975,
+        "95%": [
+          0.6488750606945762,
+          0.7456495654783374
+        ],
+        "stage_if_perfect": 94.4436688538322,
+        "end_to_end_if_perfect": 67.85331331760669
+      },
+      "precision": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 54.35723377174374,
+        "worth_of_one_point": 0.6905914852057611,
+        "95%": [
+          0.6562031868857119,
+          0.7268983360537687
+        ],
+        "stage_if_perfect": 80.54034963800106,
+        "end_to_end_if_perfect": 58.23449524671797
+      },
+      "reading": {
+        "stage_now": 73.73383030037273,
+        "end_to_end_now": 54.35723377174374,
+        "worth_of_one_point": 0.7054783556147257,
+        "95%": [
+          0.6823921184140089,
+          0.7289783380856867
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 73.04200254560882
+      },
+      "linking": {
+        "stage_now": 31.974921630094045,
+        "end_to_end_now": 54.35723377174374,
+        "worth_of_one_point": 0.030219637161283397,
+        "95%": [
+          0.015414142143250122,
+          0.04614854912577885
+        ],
+        "stage_if_perfect": 54.91803278688525,
+        "end_to_end_if_perfect": 54.84577785268835
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr": {
+      "detection": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 58.56344231746569,
+        "worth_of_one_point": 0.7940698532157163,
+        "95%": [
+          0.7578010348982359,
+          0.8268922350331485
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 77.78950542822678
+      },
+      "recall": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 58.56344231746569,
+        "worth_of_one_point": 0.7829408105645204,
+        "95%": [
+          0.7356402584558497,
+          0.8271408705711857
+        ],
+        "stage_if_perfect": 94.4436688538322,
+        "end_to_end_if_perfect": 73.44753747323341
+      },
+      "precision": {
+        "stage_now": 75.25160864543804,
+        "end_to_end_now": 58.56344231746569,
+        "worth_of_one_point": 0.7725152492941209,
+        "95%": [
+          0.7392342974205012,
+          0.8080021830954627
+        ],
+        "stage_if_perfect": 80.54034963800106,
+        "end_to_end_if_perfect": 62.76672694394213
+      },
+      "reading": {
+        "stage_now": 79.25893444420083,
+        "end_to_end_now": 58.56344231746569,
+        "worth_of_one_point": 0.720288468486909,
+        "95%": [
+          0.6959705339609079,
+          0.7417713004560115
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 73.57275961375572
+      },
+      "linking": {
+        "stage_now": 34.98349834983498,
+        "end_to_end_now": 58.56344231746569,
+        "worth_of_one_point": 0.026483550513045975,
+        "95%": [
+          0.01165829745707781,
+          0.04160398442887662
+        ],
+        "stage_if_perfect": 54.91803278688525,
+        "end_to_end_if_perfect": 58.97522332715321
+      }
+    },
+    "Mine, first + authors' reader": {
+      "detection": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 49.24640729057133,
+        "worth_of_one_point": 0.7401861354534657,
+        "95%": [
+          0.7047687452597273,
+          0.7724288404927299
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 71.38763197586727
+      },
+      "recall": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 49.24640729057133,
+        "worth_of_one_point": 0.7555479221497284,
+        "95%": [
+          0.7195107698780545,
+          0.7894218463066154
+        ],
+        "stage_if_perfect": 93.95833333333333,
+        "end_to_end_if_perfect": 67.07933119886161
+      },
+      "precision": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 49.24640729057133,
+        "worth_of_one_point": 0.7048904541294935,
+        "95%": [
+          0.6636384585973348,
+          0.745174480477728
+        ],
+        "stage_if_perfect": 75.72333976302012,
+        "end_to_end_if_perfect": 53.29189036450975
+      },
+      "reading": {
+        "stage_now": 71.95536147501213,
+        "end_to_end_now": 49.24640729057133,
+        "worth_of_one_point": 0.660686727591204,
+        "95%": [
+          0.6371337224070243,
+          0.68262705970072
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 67.77076761303891
+      },
+      "linking": {
+        "stage_now": 31.192660550458715,
+        "end_to_end_now": 49.24640729057133,
+        "worth_of_one_point": 0.023185012739464,
+        "95%": [
+          0.010557672411911141,
+          0.036713231460893454
+        ],
+        "stage_if_perfect": 62.2568093385214,
+        "end_to_end_if_perfect": 49.760598937929835
+      }
+    },
+    "Mine, first + fine-tuned manga-ocr": {
+      "detection": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 53.570178508925444,
+        "worth_of_one_point": 0.8267876457507505,
+        "95%": [
+          0.7932824985340098,
+          0.8569509266693549
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 78.13112283345893
+      },
+      "recall": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 53.570178508925444,
+        "worth_of_one_point": 0.8462868599517053,
+        "95%": [
+          0.8115538141907195,
+          0.8806899259257066
+        ],
+        "stage_if_perfect": 93.95833333333333,
+        "end_to_end_if_perfect": 73.44183071565631
+      },
+      "precision": {
+        "stage_now": 70.11992855320234,
+        "end_to_end_now": 53.570178508925444,
+        "worth_of_one_point": 0.7413809093020092,
+        "95%": [
+          0.7036894826795905,
+          0.7799922587701003
+        ],
+        "stage_if_perfect": 75.72333976302012,
+        "end_to_end_if_perfect": 57.927919450456386
+      },
+      "reading": {
+        "stage_now": 77.89907811741872,
+        "end_to_end_now": 53.570178508925444,
+        "worth_of_one_point": 0.6687682658074958,
+        "95%": [
+          0.643439415687234,
+          0.6919736364616789
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 68.39341967098355
+      },
+      "linking": {
+        "stage_now": 36.19047619047619,
+        "end_to_end_now": 53.570178508925444,
+        "worth_of_one_point": 0.017041127040787304,
+        "95%": [
+          0.006196152697382468,
+          0.029155893660659023
+        ],
+        "stage_if_perfect": 62.2568093385214,
+        "end_to_end_if_perfect": 53.90441368503526
+      }
+    },
+    "MTSv3 + authors' reader": {
+      "detection": {
+        "stage_now": 67.97714285714285,
+        "end_to_end_now": 49.43926709840468,
+        "worth_of_one_point": 0.7093081176747615,
+        "95%": [
+          0.6790990858289725,
+          0.7385841630672181
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 71.76630025598554
+      },
+      "recall": {
+        "stage_now": 67.97714285714285,
+        "end_to_end_now": 49.43926709840468,
+        "worth_of_one_point": 0.7269650637431203,
+        "95%": [
+          0.6857558904161496,
+          0.765526376940268
+        ],
+        "stage_if_perfect": 87.69200855531791,
+        "end_to_end_if_perfect": 63.43712414806895
+      },
+      "precision": {
+        "stage_now": 67.97714285714285,
+        "end_to_end_now": 49.43926709840468,
+        "worth_of_one_point": 0.6603315597043372,
+        "95%": [
+          0.6345515710282865,
+          0.6882858818479859
+        ],
+        "stage_if_perfect": 79.4762159273116,
+        "end_to_end_if_perfect": 57.369284022590634
+      },
+      "reading": {
+        "stage_now": 73.45886572517372,
+        "end_to_end_now": 49.43926709840468,
+        "worth_of_one_point": 0.6382344991283776,
+        "95%": [
+          0.6151893876320889,
+          0.6600585025132581
+        ],
+        "stage_if_perfect": 100.0,
+        "end_to_end_if_perfect": 66.19807297425368
+      },
+      "linking": {
+        "stage_now": 13.023255813953488,
+        "end_to_end_now": 49.43926709840468,
+        "worth_of_one_point": -0.004848228824902086,
+        "95%": [
+          -0.019450943310859486,
+          0.0077519729991583275
+        ],
+        "stage_if_perfect": 46.753246753246756,
+        "end_to_end_if_perfect": 49.340164570718834
+      }
+    }
+  },
+  "real_swaps": [
+    {
+      "from": "DBNet++ + authors' reader",
+      "to": "DBNet++ + fine-tuned manga-ocr",
+      "changed": "reading",
+      "stage_change": {
+        "detection": 0.0,
+        "reading": 5.238189365487244
+      },
+      "predicted": 4.002954844646172,
+      "predicted_from_both_stages": 4.002954844646172,
+      "measured": 4.482165167299918
+    },
+    {
+      "from": "Mine, larger + authors' reader",
+      "to": "Mine, larger + fine-tuned manga-ocr",
+      "changed": "reading",
+      "stage_change": {
+        "detection": 0.0,
+        "reading": 5.525104143828102
+      },
+      "predicted": 3.8978413859879564,
+      "predicted_from_both_stages": 3.8978413859879564,
+      "measured": 4.20620854572195
+    },
+    {
+      "from": "Mine, first + authors' reader",
+      "to": "Mine, first + fine-tuned manga-ocr",
+      "changed": "reading",
+      "stage_change": {
+        "detection": 0.0,
+        "reading": 5.943716642406599
+      },
+      "predicted": 3.926934698200994,
+      "predicted_from_both_stages": 3.926934698200994,
+      "measured": 4.323771218354118
+    },
+    {
+      "from": "Mine, first + authors' reader",
+      "to": "Mine, larger + authors' reader",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 5.1316800922356975,
+        "reading": 1.778468825360605
+      },
+      "predicted": 3.798398455855425,
+      "predicted_from_both_stages": 4.973409204205895,
+      "measured": 5.110826481172417
+    },
+    {
+      "from": "Mine, larger + authors' reader",
+      "to": "DBNet++ + authors' reader",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 5.389181981803532,
+        "reading": 2.1507318660633246
+      },
+      "predicted": 3.838810835108247,
+      "predicted_from_both_stages": 5.356105615346792,
+      "measured": 5.695199457815491
+    },
+    {
+      "from": "Mine, first + authors' reader",
+      "to": "DBNet++ + authors' reader",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 10.52086207403923,
+        "reading": 3.9292006914239295
+      },
+      "predicted": 7.787396240222031,
+      "predicted_from_both_stages": 10.383366987088003,
+      "measured": 10.806025938987908
+    },
+    {
+      "from": "Mine, first + fine-tuned manga-ocr",
+      "to": "Mine, larger + fine-tuned manga-ocr",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 5.1316800922356975,
+        "reading": 1.3598563267821078
+      },
+      "predicted": 4.242809702205546,
+      "predicted_from_both_stages": 5.152238459614968,
+      "measured": 4.993263808540249
+    },
+    {
+      "from": "Mine, larger + fine-tuned manga-ocr",
+      "to": "DBNet++ + fine-tuned manga-ocr",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 5.389181981803532,
+        "reading": 1.8638170877224667
+      },
+      "predicted": 4.279386945243513,
+      "predicted_from_both_stages": 5.621872900898859,
+      "measured": 5.9711560793934595
+    },
+    {
+      "from": "Mine, first + fine-tuned manga-ocr",
+      "to": "DBNet++ + fine-tuned manga-ocr",
+      "changed": "detection",
+      "stage_change": {
+        "detection": 10.52086207403923,
+        "reading": 3.2236734145045745
+      },
+      "predicted": 8.698518785463252,
+      "predicted_from_both_stages": 10.854409264411204,
+      "measured": 10.964419887933708
+    }
+  ]
+}

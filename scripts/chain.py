@@ -27,10 +27,10 @@ def valid(links):
     return kept
 
 
-def chained(detector, linked=True):
-    """Every page as the detector, the authors' reader and (optionally) the authors' linker leave it."""
-    found, texts = load(detector), load(f"read_{detector}")
-    links = load(f"link_{detector}_read") if linked else {k: [] for k in truth}
+def chained(detector, linked=True, reader="read"):
+    """Every page as the detector, a reader (`read`: the authors', `mocr`: this repo's) and the authors' linker leave it."""
+    found, texts = load(detector), load(f"{reader}_{detector}")
+    links = load(f"link_{detector}_{reader}") if linked else {k: [] for k in truth}
     return {k: replace(truth[k], links=valid(links[k]),
                        regions=[Region(r["id"], [tuple(p) for p in r["polygon"]], texts[k][r["id"]]) for r in found[k]])
             for k in truth}

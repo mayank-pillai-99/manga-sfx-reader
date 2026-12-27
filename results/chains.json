@@ -1,0 +1,756 @@
+{
+  "baseline": "DBNet++ + authors' reader",
+  "readers_alone": {
+    "Authors' reader, using the length of the true text": {
+      "accuracy": 81.21212121212122,
+      "95%": [
+        79.84790874524717,
+        82.62731304480808
+      ],
+      "regions": 6765,
+      "texts_seen_in_training": {
+        "accuracy": 88.44136380666916,
+        "regions": 5338
+      },
+      "texts_not_seen_in_training": {
+        "accuracy": 54.16958654519972,
+        "regions": 1427
+      }
+    },
+    "Authors' reader": {
+      "accuracy": 77.98965262379896,
+      "95%": [
+        76.50843580211611,
+        79.46118192352259
+      ],
+      "regions": 6765,
+      "texts_seen_in_training": {
+        "accuracy": 85.44398651180218,
+        "regions": 5338
+      },
+      "texts_not_seen_in_training": {
+        "accuracy": 50.10511562718991,
+        "regions": 1427
+      }
+    },
+    "manga-ocr as released": {
+      "accuracy": 30.849963045084998,
+      "95%": [
+        28.659695817490494,
+        32.910142474255885
+      ],
+      "regions": 6765,
+      "texts_seen_in_training": {
+        "accuracy": 35.72499063319595,
+        "regions": 5338
+      },
+      "texts_not_seen_in_training": {
+        "accuracy": 12.613875262789067,
+        "regions": 1427
+      },
+      "gain_over_authors_reader_95%": [
+        -49.02987372959655,
+        -45.29747986489997
+      ]
+    },
+    "manga-ocr fine-tuned here": {
+      "accuracy": 83.48854397634885,
+      "95%": [
+        82.12745567800673,
+        84.78199320498301
+      ],
+      "regions": 6765,
+      "texts_seen_in_training": {
+        "accuracy": 90.03372049456725,
+        "regions": 5338
+      },
+      "texts_not_seen_in_training": {
+        "accuracy": 59.00490539593553,
+        "regions": 1427
+      },
+      "gain_over_authors_reader_95%": [
+        4.5317220543806656,
+        6.451157538114074
+      ]
+    }
+  },
+  "chains": {
+    "DBNet++ + authors' reader": {
+      "chained": {
+        "detection": {
+          "P": 87.49567623659632,
+          "R": 74.7819660014782,
+          "H": 80.64079062724157,
+          "correct": 5059,
+          "predicted": 5782,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 75.88456216643606,
+          "correct": 3839,
+          "matched": 5059
+        },
+        "link": {
+          "P": 39.310344827586206,
+          "R": 32.20338983050847,
+          "H": 35.40372670807454,
+          "correct": 57,
+          "predicted": 145,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 65.09769094138544,
+          "R": 55.732968369829685,
+          "H": 60.052433229559234,
+          "correct": 3665,
+          "predicted": 5630,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 1668,
+          "recognition": 1189,
+          "link": 54
+        }
+      },
+      "no_linker": {
+        "P": 63.38637149775165,
+        "R": 55.732968369829685,
+        "H": 59.31380482278685,
+        "correct": 3665,
+        "predicted": 5782,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 65.3832630098453,
+        "R": 56.554136253041364,
+        "H": 60.64905414220482,
+        "correct": 3719,
+        "predicted": 5688,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 92,
+      "95%": {
+        "end_to_end": [
+          58.12345257406301,
+          61.938498643352425
+        ],
+        "detection": [
+          79.0715909981965,
+          81.9632881085395
+        ],
+        "no_linker": [
+          57.37010460793637,
+          61.18468004123384
+        ]
+      }
+    },
+    "Mine, larger + authors' reader": {
+      "chained": {
+        "detection": {
+          "P": 85.14093709165577,
+          "R": 67.42054693274206,
+          "H": 75.25160864543804,
+          "correct": 4561,
+          "predicted": 5357,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 73.73383030037273,
+          "correct": 3363,
+          "matched": 4561
+        },
+        "link": {
+          "P": 35.91549295774648,
+          "R": 28.8135593220339,
+          "H": 31.974921630094038,
+          "correct": 51,
+          "predicted": 142,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 61.489729314647725,
+          "R": 48.70742092457421,
+          "H": 54.35723377174375,
+          "correct": 3203,
+          "predicted": 5209,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 2164,
+          "recognition": 1158,
+          "link": 51
+        }
+      },
+      "no_linker": {
+        "P": 59.99626656710846,
+        "R": 48.87469586374696,
+        "H": 53.86742646442638,
+        "correct": 3214,
+        "predicted": 5357,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 61.51228733459357,
+        "R": 49.482968369829685,
+        "H": 54.84577785268835,
+        "correct": 3254,
+        "predicted": 5290,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 67,
+      "95%": {
+        "end_to_end": [
+          52.57484036818973,
+          56.22861054072552
+        ],
+        "detection": [
+          73.61190612478534,
+          76.73376252954121
+        ],
+        "no_linker": [
+          52.00420094521267,
+          55.771332492643964
+        ]
+      }
+    },
+    "Mine, first + authors' reader": {
+      "chained": {
+        "detection": {
+          "P": 82.57211538461539,
+          "R": 60.93126385809312,
+          "H": 70.11992855320234,
+          "correct": 4122,
+          "predicted": 4992,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 71.95536147501213,
+          "correct": 2966,
+          "matched": 4122
+        },
+        "link": {
+          "P": 34.0,
+          "R": 28.8135593220339,
+          "H": 31.19266055045872,
+          "correct": 51,
+          "predicted": 150,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 58.105872622001655,
+          "R": 42.73114355231144,
+          "H": 49.246407290571334,
+          "correct": 2810,
+          "predicted": 4836,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 2599,
+          "recognition": 1119,
+          "link": 48
+        }
+      },
+      "no_linker": {
+        "P": 56.41025641025641,
+        "R": 42.82238442822384,
+        "H": 48.686030428769016,
+        "correct": 2816,
+        "predicted": 4992,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 58.19588678476889,
+        "R": 43.461070559610704,
+        "H": 49.76059893792983,
+        "correct": 2858,
+        "predicted": 4911,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 80,
+      "95%": {
+        "end_to_end": [
+          47.39149888143177,
+          51.180906604789925
+        ],
+        "detection": [
+          68.28411277503555,
+          71.85217773867136
+        ],
+        "no_linker": [
+          46.771666529232284,
+          50.53710130556932
+        ]
+      }
+    },
+    "MTSv3 + authors' reader": {
+      "chained": {
+        "detection": {
+          "P": 70.14150943396227,
+          "R": 65.94235033259423,
+          "H": 67.97714285714285,
+          "correct": 4461,
+          "predicted": 6360,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 73.45886572517372,
+          "correct": 3277,
+          "matched": 4461
+        },
+        "link": {
+          "P": 11.067193675889328,
+          "R": 15.819209039548024,
+          "H": 13.023255813953488,
+          "correct": 28,
+          "predicted": 253,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 51.42951035162668,
+          "R": 47.59732360097323,
+          "H": 49.43926709840467,
+          "correct": 3130,
+          "predicted": 6086,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 2246,
+          "recognition": 1152,
+          "link": 48
+        }
+      },
+      "no_linker": {
+        "P": 49.44968553459119,
+        "R": 47.82542579075425,
+        "H": 48.62399505256648,
+        "correct": 3145,
+        "predicted": 6360,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 50.396447827465906,
+        "R": 48.32725060827251,
+        "H": 49.340164570718834,
+        "correct": 3178,
+        "predicted": 6306,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 54,
+      "95%": {
+        "end_to_end": [
+          47.68201370081249,
+          51.05625252934035
+        ],
+        "detection": [
+          66.334242306194,
+          69.4231207722125
+        ],
+        "no_linker": [
+          46.844094234944116,
+          50.22958985135028
+        ]
+      }
+    },
+    "DBNet++ + fine-tuned manga-ocr": {
+      "chained": {
+        "detection": {
+          "P": 87.49567623659632,
+          "R": 74.7819660014782,
+          "H": 80.64079062724157,
+          "correct": 5059,
+          "predicted": 5782,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 81.1227515319233,
+          "correct": 4104,
+          "matched": 5059
+        },
+        "link": {
+          "P": 49.23076923076923,
+          "R": 36.15819209039548,
+          "H": 41.69381107491857,
+          "correct": 64,
+          "predicted": 130,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 69.82300884955752,
+          "R": 59.99087591240876,
+          "H": 64.53459839685915,
+          "correct": 3945,
+          "predicted": 5650,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 1668,
+          "recognition": 924,
+          "link": 39
+        }
+      },
+      "no_linker": {
+        "P": 67.93497059840885,
+        "R": 59.7323600973236,
+        "H": 63.57015698333063,
+        "correct": 3928,
+        "predicted": 5782,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 70.042194092827,
+        "R": 60.58394160583942,
+        "H": 64.9706457925636,
+        "correct": 3984,
+        "predicted": 5688,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 92,
+      "95%": {
+        "end_to_end": [
+          62.635305607552695,
+          66.2267263728494
+        ],
+        "detection": [
+          79.0715909981965,
+          81.9632881085395
+        ],
+        "no_linker": [
+          61.60110758205065,
+          65.2966905999835
+        ]
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr": {
+      "chained": {
+        "detection": {
+          "P": 85.14093709165577,
+          "R": 67.42054693274206,
+          "H": 75.25160864543804,
+          "correct": 4561,
+          "predicted": 5357,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 79.25893444420083,
+          "correct": 3615,
+          "matched": 4561
+        },
+        "link": {
+          "P": 42.06349206349206,
+          "R": 29.943502824858758,
+          "H": 34.98349834983499,
+          "correct": 53,
+          "predicted": 126,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 66.09942638623328,
+          "R": 52.569951338199516,
+          "H": 58.5634423174657,
+          "correct": 3457,
+          "predicted": 5230,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 2164,
+          "recognition": 913,
+          "link": 42
+        }
+      },
+      "no_linker": {
+        "P": 64.45771887250326,
+        "R": 52.50912408759124,
+        "H": 57.873124947624234,
+        "correct": 3453,
+        "predicted": 5357,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 66.14366729678639,
+        "R": 53.20863746958637,
+        "H": 58.975223327153216,
+        "correct": 3499,
+        "predicted": 5290,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 67,
+      "95%": {
+        "end_to_end": [
+          56.701800979334394,
+          60.28755577590481
+        ],
+        "detection": [
+          73.61190612478534,
+          76.73376252954121
+        ],
+        "no_linker": [
+          56.00722673893406,
+          59.61199294532628
+        ]
+      }
+    },
+    "Mine, first + fine-tuned manga-ocr": {
+      "chained": {
+        "detection": {
+          "P": 82.57211538461539,
+          "R": 60.93126385809312,
+          "H": 70.11992855320234,
+          "correct": 4122,
+          "predicted": 4992,
+          "truth": 6765
+        },
+        "recognition": {
+          "accuracy": 77.89907811741872,
+          "correct": 3211,
+          "matched": 4122
+        },
+        "link": {
+          "P": 41.30434782608695,
+          "R": 32.20338983050847,
+          "H": 36.19047619047619,
+          "correct": 57,
+          "predicted": 138,
+          "truth": 177
+        },
+        "end_to_end": {
+          "P": 63.08738664468261,
+          "R": 46.548053527980535,
+          "H": 53.57017850892545,
+          "correct": 3061,
+          "predicted": 4852,
+          "truth": 6576
+        },
+        "word_losses": {
+          "detection": 2599,
+          "recognition": 881,
+          "link": 35
+        }
+      },
+      "no_linker": {
+        "P": 61.09775641025641,
+        "R": 46.380778588807786,
+        "H": 52.73167358229599,
+        "correct": 3050,
+        "predicted": 4992,
+        "truth": 6576
+      },
+      "perfect_links": {
+        "P": 63.042150274893096,
+        "R": 47.08029197080292,
+        "H": 53.90441368503526,
+        "correct": 3096,
+        "predicted": 4911,
+        "truth": 6576
+      },
+      "links_with_every_fragment_detected": 80,
+      "95%": {
+        "end_to_end": [
+          51.68351729895186,
+          55.34388695107773
+        ],
+        "detection": [
+          68.28411277503555,
+          71.85217773867136
+        ],
+        "no_linker": [
+          50.79762799632507,
+          54.492497793468665
+        ]
+      }
+    }
+  },
+  "gains": {
+    "Mine, larger + authors' reader, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": -5.389181981803532,
+        "95%": [
+          -6.307658406141485,
+          -4.417643788901287
+        ]
+      },
+      "end_to_end": {
+        "gain": -5.695199457815484,
+        "95%": [
+          -6.762177250780283,
+          -4.622594932098394
+        ]
+      }
+    },
+    "Mine, first + authors' reader, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": -10.52086207403923,
+        "95%": [
+          -11.586184950604604,
+          -9.366888972749479
+        ]
+      },
+      "end_to_end": {
+        "gain": -10.8060259389879,
+        "95%": [
+          -11.97299209531596,
+          -9.529301441090624
+        ]
+      }
+    },
+    "MTSv3 + authors' reader, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": -12.66364777009872,
+        "95%": [
+          -14.105713936891448,
+          -11.256081119108629
+        ]
+      },
+      "end_to_end": {
+        "gain": -10.613166131154564,
+        "95%": [
+          -12.106418923898218,
+          -9.094695884778588
+        ]
+      }
+    },
+    "DBNet++ + fine-tuned manga-ocr, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": 0.0,
+        "95%": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_to_end": {
+        "gain": 4.482165167299918,
+        "95%": [
+          3.6298416160138203,
+          5.398581348932623
+        ]
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": -5.389181981803532,
+        "95%": [
+          -6.307658406141485,
+          -4.417643788901287
+        ]
+      },
+      "end_to_end": {
+        "gain": -1.4889909120935343,
+        "95%": [
+          -2.6771627003399985,
+          -0.16027846353239994
+        ]
+      }
+    },
+    "Mine, first + fine-tuned manga-ocr, over DBNet++ + authors' reader": {
+      "detection": {
+        "gain": -10.52086207403923,
+        "95%": [
+          -11.586184950604604,
+          -9.366888972749479
+        ]
+      },
+      "end_to_end": {
+        "gain": -6.482254720633783,
+        "95%": [
+          -7.890632295269519,
+          -5.01436136445642
+        ]
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr, over Mine, larger + authors' reader": {
+      "detection": {
+        "gain": 0.0,
+        "95%": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_to_end": {
+        "gain": 4.20620854572195,
+        "95%": [
+          3.3288197267357518,
+          5.0950357786605736
+        ]
+      }
+    },
+    "Mine, first + fine-tuned manga-ocr, over Mine, first + authors' reader": {
+      "detection": {
+        "gain": 0.0,
+        "95%": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_to_end": {
+        "gain": 4.323771218354118,
+        "95%": [
+          3.423503789798552,
+          5.233003763882827
+        ]
+      }
+    },
+    "Mine, larger + authors' reader, over Mine, first + authors' reader": {
+      "detection": {
+        "gain": 5.1316800922356975,
+        "95%": [
+          4.267913161333965,
+          6.0541154541640765
+        ]
+      },
+      "end_to_end": {
+        "gain": 5.110826481172417,
+        "95%": [
+          4.113190446567849,
+          6.129675549886805
+        ]
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr, over Mine, first + fine-tuned manga-ocr": {
+      "detection": {
+        "gain": 5.1316800922356975,
+        "95%": [
+          4.267913161333965,
+          6.0541154541640765
+        ]
+      },
+      "end_to_end": {
+        "gain": 4.993263808540249,
+        "95%": [
+          4.024073823828509,
+          6.090815188147374
+        ]
+      }
+    },
+    "Mine, larger + fine-tuned manga-ocr, over DBNet++ + fine-tuned manga-ocr": {
+      "detection": {
+        "gain": -5.389181981803532,
+        "95%": [
+          -6.307658406141485,
+          -4.417643788901287
+        ]
+      },
+      "end_to_end": {
+        "gain": -5.971156079393452,
+        "95%": [
+          -7.072004678673849,
+          -4.846772056875373
+        ]
+      }
+    },
+    "Mine, larger + authors' reader, over MTSv3 + authors' reader": {
+      "detection": {
+        "gain": 7.274465788295188,
+        "95%": [
+          5.917595101791349,
+          8.784877619329464
+        ]
+      },
+      "end_to_end": {
+        "gain": 4.91796667333908,
+        "95%": [
+          3.568015046798493,
+          6.3105874652266465
+        ]
+      }
+    }
+  }
+}

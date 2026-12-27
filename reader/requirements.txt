@@ -1,0 +1,2 @@
+# The reader also needs everything in detector/requirements.txt.
+transformers==4.57.6  # version 5 renamed this model's layers

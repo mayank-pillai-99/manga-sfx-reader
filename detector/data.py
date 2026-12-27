@@ -70,9 +70,21 @@ def targets(polygons, size, shrink=0.4):
     return np.stack([region, valid, threshold * 0.4 + 0.3, near]).astype(np.float32)
 
 
+def degrade(crop):
+    """Now and then: white on black, a soft scan, or a noisy one."""
+    if random.random() < 0.1:
+        crop = 255 - crop
+    if random.random() < 0.15:
+        crop = cv2.GaussianBlur(crop, (0, 0), random.uniform(0.5, 1.5))
+    if random.random() < 0.15:
+        noise = np.random.normal(0, random.uniform(4, 15), crop.shape[:2])[:, :, None]
+        crop = np.clip(crop + noise, 0, 255).astype(np.uint8)
+    return crop
+
+
 class Crops(torch.utils.data.Dataset):
-    def __init__(self, split="train", size=640):
-        self.source, self.size = Pages(split), size
+    def __init__(self, split="train", size=640, scales=(0.5, 1.6), harder=False):
+        self.source, self.size, self.scales, self.harder = Pages(split), size, scales, harder
 
     def __len__(self):
         return len(self.source.pages)
@@ -81,7 +93,7 @@ class Crops(torch.utils.data.Dataset):
         page, size = self.source.pages[i], self.size
         image = self.source.image(page)
         h, w = image.shape[:2]
-        scale = math.exp(random.uniform(math.log(0.5), math.log(1.6)))
+        scale = math.exp(random.uniform(*map(math.log, self.scales)))
         angle = math.radians(random.uniform(-10, 10))
         flip = random.choice((-1, 1))
         polygons = [np.array(r.polygon, float) for r in page.regions]
@@ -95,10 +107,13 @@ class Crops(torch.utils.data.Dataset):
         cx = min(max(cx, half), w - half) if w > 2 * half else w / 2
         cy = min(max(cy, half), h - half) if h > 2 * half else h / 2
         a, b = scale * math.cos(angle), scale * math.sin(angle)
-        m = np.array([[a * flip, -b, 0], [b * flip, a, 0]])
+        stretch = math.exp(random.uniform(-0.2, 0.2)) if self.harder else 1
+        m = np.array([[a * flip * stretch, -b, 0], [b * flip * stretch, a, 0]])
         m[:, 2] = size / 2 - m[:, :2] @ (cx, cy)
         crop = cv2.warpAffine(image, m, (size, size), flags=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR,
                               borderValue=(255, 255, 255))
+        if self.harder:
+            crop = degrade(crop)
         crop = np.clip(crop * random.uniform(0.7, 1.3) + random.uniform(-20, 20), 0, 255).astype(np.float32)
         moved = [p @ m[:, :2].T + m[:, 2] for p in polygons]
         crop = (crop / 255 - MEAN) / STD

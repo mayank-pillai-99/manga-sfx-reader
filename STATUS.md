@@ -1,8 +1,109 @@
 # Status
 
-Phase 3, detector: done. The small detector does not beat the baseline end to end. Phase 4 has not started.
+Phase 4, reader: done, after one more time-boxed detector run. Waiting for a go-ahead before Phase 5.
 
-## Changes to the plan (2026-12-26)
+## The baseline is DBNet++ at 60.05 end to end
+
+**Phase 2 got this wrong.** It reported 49.44, from the authors' MTSv3 detector. Their strongest released detector is DBNet++, and the same chain with it scores **60.05** (95% interval 58.1 to 61.9).
+
+**Why it was missed:** the README leaderboard lists DBNet++ above MTSv3, with a download link. Phase 2 used MTSv3 because it is the detector the paper tests, and assumed the DBNet++ weights could not be downloaded without trying the link. The link works. Phase 2 also did not say that a stronger detector was on the leaderboard, which it should have. Every comparison now starts from DBNet++. MTSv3 stays in the tables as the paper's detector.
+
+## Results
+
+All 949 test pages, with the authors' linker in every chain. Brackets are 95% intervals from resampling pages. They do not cover the luck of a training run: each model here was trained once. From `scripts/score_chains.py`, saved in `results/chains.json`.
+
+| Detector | Reader | Detection Hmean | Reading, on the regions found | **End-to-end Hmean** | Words right, of 6,576 | Against the baseline |
+|---|---|---|---|---|---|---|
+| **DBNet++ (baseline)** | **authors'** | 80.64 | 75.88 | **60.05** [58.12, 61.94] | 3,665 | |
+| DBNet++ | manga-ocr, tuned here | 80.64 | 81.12 | **64.53** [62.64, 66.23] | 3,945 | **+4.48** [3.63, 5.40] |
+| Mine, larger | manga-ocr, tuned here | 75.25 | 79.26 | **58.56** [56.70, 60.29] | 3,457 | **-1.49** [-2.68, -0.16] |
+| Mine, larger | authors' | 75.25 | 73.73 | **54.36** [52.57, 56.23] | 3,203 | **-5.70** [-6.76, -4.62] |
+| Mine, first | manga-ocr, tuned here | 70.12 | 77.90 | **53.57** [51.68, 55.34] | 3,061 | **-6.48** [-7.89, -5.01] |
+| Mine, first | authors' | 70.12 | 71.96 | **49.25** [47.39, 51.18] | 2,810 | **-10.81** [-11.97, -9.53] |
+| MTSv3 (the paper's detector) | authors' | 67.98 | 73.46 | **49.44** [47.68, 51.06] | 3,130 | **-10.61** [-12.11, -9.09] |
+
+**My detector loses to DBNet++, alone and end to end, with either reader.** With both of my models the chain is still 1.49 points below the authors' released baseline. The only chain that beats the baseline uses their detector and my reader.
+
+- **Why it loses:** it misses more regions, 2,204 of 6,765 against 1,706. The largest gap is on tiny ones: under about 30 pixels across it finds 34%, against 45% for DBNet++. It also does worse on very large ones, over about 200 pixels: 67% against 75%.
+- **What more compute would change (a judgement, not a measurement):** the validation score was still rising when the time ran out (71.6, 71.9, 72.3 at epochs 12, 15 and 18, on a third of the pages), but only slowly, so more epochs alone would probably not close a 5-point gap. A ResNet-50 backbone, which takes 1.8 times as long per step on this laptop, and training at higher resolution for the tiny regions are the more likely gains. Neither was tried.
+
+### What one point of each stage is worth, end to end
+
+| Chain | Detection | Reading | Linking |
+|---|---|---|---|
+| DBNet++ + authors' reader (baseline) | 0.67 [0.62, 0.71] | 0.76 [0.74, 0.78] | 0.02 [0.01, 0.03] |
+| DBNet++ + tuned manga-ocr | 0.74 [0.70, 0.79] | 0.76 [0.74, 0.78] | 0.02 [0.01, 0.03] |
+| Mine, larger + authors' reader | 0.71 [0.67, 0.75] | 0.71 [0.68, 0.73] | 0.03 [0.02, 0.05] |
+| Mine, larger + tuned manga-ocr | 0.79 [0.76, 0.83] | 0.72 [0.70, 0.74] | 0.03 [0.01, 0.04] |
+| Mine, first + authors' reader | 0.74 [0.70, 0.77] | 0.66 [0.64, 0.68] | 0.02 [0.01, 0.04] |
+| Mine, first + tuned manga-ocr | 0.83 [0.79, 0.86] | 0.67 [0.64, 0.69] | 0.02 [0.01, 0.03] |
+| MTSv3 + authors' reader | 0.71 [0.68, 0.74] | 0.64 [0.62, 0.66] | 0.00 [-0.02, 0.01] |
+
+From `scripts/sensitivity.py`, saved in `results/sensitivity.json`. A random tenth of one stage's errors on the test pages is fixed, and the end-to-end gain is divided by that stage's own gain. Averaged over 20 draws. The linker is not rerun.
+
+**Fixing one stage completely** would add this many points end to end:
+
+| Chain | Detection | Reading | Linking |
+|---|---|---|---|
+| DBNet++ + authors' reader (baseline) | +12.98 | +18.34 | +0.60 |
+| DBNet++ + tuned manga-ocr | +14.32 | +14.41 | +0.44 |
+| Mine, larger + tuned manga-ocr | +19.23 | +15.01 | +0.41 |
+
+What this says:
+
+- **The weakest stage is not the one that matters.** Linking scores lowest by far (13 to 42 Hmean), and a point of it is worth about 0.02. Only 177 links exist among 6,576 words, so most words never reach that stage.
+- **Detection and reading are worth about the same,** 0.64 to 0.83 per point. A word needs both, so improving one makes each point of the other worth more: with the better reader, a detection point rises from 0.67 to 0.74 behind DBNet++.
+- **So the planned headline, "accuracy is governed by where the weakest stage sits", does not hold.** What counts is how many words pass through a stage. Between detection and reading, the one with more errors left has more to give.
+
+**Checked against real model swaps.** The prediction is the change in a stage's score times its slope:
+
+| Swap | Stage change | Predicted | Measured |
+|---|---|---|---|
+| Better reader behind DBNet++ | reading +5.24 | +4.00 | +4.48 |
+| Better reader behind mine, larger | reading +5.53 | +3.90 | +4.21 |
+| Better reader behind mine, first | reading +5.94 | +3.93 | +4.32 |
+| Mine, first to mine, larger (authors' reader) | detection +5.13 | +3.80 | +5.11 |
+| Mine, larger to DBNet++ (authors' reader) | detection +5.39 | +3.84 | +5.70 |
+
+- **A better reader is worth the same at every detection quality tried:** +4.48 [3.63, 5.40], +4.21 [3.33, 5.10] and +4.32 [3.42, 5.23].
+- **A real detection point is worth about 1.0, not 0.7,** in these DBNet-style swaps, because a better detector also gives the reader easier regions. Adding the reading change that came with it predicts +4.97 and +5.36.
+- **Hmean can hide this.** MTSv3 has the lowest detection Hmean but finds more regions than my first detector, and ties with it end to end.
+
+### The reader alone
+
+All 6,765 true test regions, whole text exactly right:
+
+| Reader | Accuracy | Texts that occur in training (5,338) | Texts that do not (1,427) |
+|---|---|---|---|
+| Authors' TRBA+2D | 77.99 [76.51, 79.46] | 85.44 | 50.11 |
+| Authors' TRBA+2D, told whether the true text is long | 81.21 [79.85, 82.63] | 88.44 | 54.17 |
+| manga-ocr as released | 30.85 [28.66, 32.91] | 35.72 | 12.61 |
+| **manga-ocr, fine-tuned here** | **83.49** [82.13, 84.78] | 90.03 | 59.00 |
+
+- The gain over the authors' reader is 5.50 points, 95% [4.53, 6.45]. The chains use neither reader with the length hint.
+- Trained for 4 epochs, 2.4 hours on an M3 Pro. 8 were planned, but would have taken about 5 hours. Validation was still rising (72.6, 79.9, 84.4, 86.6), so this is probably not its limit.
+- **Possible head start:** manga-ocr was pretrained on dialogue from Manga109-s, 87 of these 109 volumes, so it may have seen dialogue from the test volumes. That does not include COO's sound-effect labels, and as released it reads only 30.85%. Not ruled out.
+- Weights: `kha-white/manga-ocr-base`, Apache-2.0, pinned in `scripts/fetch_reader.sh`.
+
+### The extra detector run
+
+Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M parameters), started from the first detector's weights, so about 6.8 hours of training in all. 18 epochs, pages enlarged up to 2.4 times in training, stronger augmentation.
+
+- Validation Hmean rose from 71.58 to 76.63 on the same 890 pages. Test, run once: **75.25** (P 85.14, R 67.42), against 70.12 for the first run, a gain of 5.13 [4.27, 6.05].
+- End to end it gains 5.11 [4.11, 6.13] with the authors' reader. It closes about half the gap to DBNet++.
+- Page size 1.5 and the thresholds were chosen on validation, from sizes 1 to 2. The gain depends on enlarging the pages: at their original size the larger model scores 71.75 on validation, no better than the first.
+
+## Changes to the plan
+
+2026-12-27:
+
+- **The baseline is DBNet++, not MTSv3.** See above.
+- **One more detector run, limited to four hours of training,** then move on whatever the result.
+- **Phase 4 is scored alone and behind two detectors,** to see what a better reader is worth at two detection qualities.
+- **The contribution is the sensitivity table:** how much end-to-end accuracy one point of each stage is worth.
+- **This repo's detector stays in every table, including where it loses.**
+
+2026-12-26:
 
 - **Phase 5 is cut down to a rule-based linker. No learned linker will be built.** This follows from a Phase 2 finding. With the baseline detector and reader, perfect linking would add only 0.72 points end to end (48.62 to 49.34). The authors' learned linker adds 0.82, but gets 15 fewer words right: it gains by merging false detections, not by linking. Phase 3 checked this behind two more detectors, see "Linking, for Phase 5".
 - **Every published number now carries its source and definition.** See the table below.
@@ -15,11 +116,12 @@ Phase 3, detector: done. The small detector does not beat the baseline end to en
 - Phase 1: `sfxread-eval` command and hand-built unit tests for the metrics.
 - Phase 2: the authors' released detector, reader and linker, run alone and chained on the 949 test pages, on an M3 Pro. Kaggle was not needed.
 - Phase 3: a small detector trained on the 8,763 training pages, compared alone and chained with MTSv3 and DBNet++.
+- Phase 4: a larger detector, manga-ocr fine-tuned on the COO text, both readers chained behind the detectors, and the sensitivity table.
 - Access: full Manga109 (2026 release) approved and downloaded on 2026-12-26. The zip's SHA-256 matches Hugging Face. It is not in git.
 
 ## Numbers
 
-### Baseline: the authors' released models on the test split
+### Phase 2 in detail: the chain with MTSv3
 
 From `scripts/score_baseline.py`, saved in `results/baseline.json`. "Alone" means the other stages are given as ground truth.
 
@@ -54,7 +156,7 @@ From `scripts/score_baseline.py`, saved in `results/baseline.json`. "Alone" mean
 
 The published figure was not reproduced exactly. The demo defaults land 1.8 points below it, so it probably came from a similar small image size, but that is a guess.
 
-**Correction to Phase 2.** Phase 2 treated the DBNet++ weights as unavailable. They can be downloaded, so the Phase 2 baseline chained MTSv3, not the authors' strongest detector. DBNet++ is now a second, harder baseline. MTSv3 ran with the authors' own settings, while DBNet++ had its size and thresholds chosen on validation here, so part of the gap between them may be tuning.
+MTSv3 ran with the authors' own settings, while DBNet++ had its size and thresholds chosen on validation here, so part of the gap between them may be tuning.
 
 The 95% interval for end to end is 47.7 to 51.1, resampling pages.
 
@@ -82,23 +184,15 @@ What each stage loses to the one before it:
 
 Not measured properly yet: latency. Some runs shared the GPU, so the times in the output files are not usable.
 
-### Phase 3: detectors compared
+### Phase 3 in detail: the first detector
 
-From `scripts/score_detectors.py`, saved in `results/detectors.json`. All 949 test pages. The authors' reader and linker run behind each detector. Brackets are 95% intervals, resampling pages.
+These are the Phase 3 findings, with the authors' reader and linker. The scores are in the results table above.
 
-| Detector | Detection P | R | Hmean | Reading, on the regions it found | End-to-end Hmean | Words right, of 6,576 |
-|---|---|---|---|---|---|---|
-| MTSv3 (Phase 2 baseline) | 70.14 | 65.94 | 67.98 [66.33, 69.42] | 73.46 | 49.44 [47.68, 51.06] | 3,130 |
-| Small detector (this repo) | 82.57 | 60.93 | 70.12 [68.28, 71.85] | 71.96 | **49.25** [47.39, 51.18] | 2,810 |
-| DBNet++ (authors' leaderboard) | 87.50 | 74.78 | 80.64 [79.07, 81.96] | 75.88 | **60.05** [58.12, 61.94] | 3,665 |
-
-- **The small detector gains 2.14 points alone and nothing in the chain.** Alone the gain over MTSv3 is 95% [0.53, 3.79]. End to end the difference is -0.19, 95% [-1.66, 1.27], so it is a tie.
+- **The first detector beats MTSv3 by 2.14 points alone and ties with it in the chain.** Alone the gain is 95% [0.53, 3.79]. End to end the difference is -0.19, 95% [-1.66, 1.27].
 - **It gets 320 fewer words right than MTSv3.** Its Hmean holds up only because it also outputs 930 fewer wrong words (2,026 against 2,956). It finds fewer true regions (4,122 against 4,461) and the reader does slightly worse on them.
-- **It is far behind DBNet++:** 10.52 points alone, and 10.81 end to end, 95% [9.53, 11.97].
-- **The authors' strongest chain is DBNet++, at 60.05, not the 49.44 of Phase 2.** Only the detector changed.
-- **Tuning:** the small detector and DBNet++ had thresholds chosen on validation. MTSv3 ran at the authors' own 0.4. Raising that threshold only lowers its score (67.80 at 0.45, 66.91 at 0.5). Lower values were not tried.
+- **Tuning:** my detectors and DBNet++ had thresholds chosen on validation. MTSv3 ran at the authors' own 0.4. Raising that threshold only lowers its score (67.80 at 0.45, 66.91 at 0.5). Lower values were not tried.
 
-The small detector:
+The first detector (`small` in the code):
 
 - DBNet-style, ImageNet ResNet-18 backbone, 11.5M parameters, written here.
 - 20 epochs at batch 8 on 640-pixel crops, 2.9 hours on an M3 Pro. No paid GPU, and the budget did not run out.
@@ -108,13 +202,17 @@ The small detector:
 
 **Linking, for Phase 5.** End-to-end gain over no linker at all:
 
-| Detector | Authors' linker | Words right | Perfect linking | Words right |
-|---|---|---|---|---|
-| MTSv3 | +0.82 | -15 | +0.72 | +33 |
-| Small detector | +0.56 | -6 | +1.07 | +42 |
-| DBNet++ | +0.74 | 0 | +1.34 | +54 |
+| Detector | Reader | Authors' linker | Words right | Perfect linking | Words right |
+|---|---|---|---|---|---|
+| DBNet++ | authors' | +0.74 | 0 | +1.34 | +54 |
+| DBNet++ | tuned manga-ocr | +0.96 | +17 | +1.40 | +56 |
+| Mine, larger | authors' | +0.49 | -11 | +0.98 | +40 |
+| Mine, larger | tuned manga-ocr | +0.69 | +4 | +1.11 | +46 |
+| Mine, first | authors' | +0.56 | -6 | +1.07 | +42 |
+| Mine, first | tuned manga-ocr | +0.84 | +11 | +1.17 | +46 |
+| MTSv3 | authors' | +0.82 | -15 | +0.72 | +33 |
 
-The case for the cut holds: perfect linking is worth at most 1.34 points, and the authors' linker never makes more words right. But "the linker adds more than perfect linking would" is true only with MTSv3.
+The case for the cut holds: perfect linking is worth at most 1.40 points. Two earlier statements were too broad. "The linker adds more than perfect linking would" is true only with MTSv3. "It never makes more words right" is true only with the authors' reader: with the better reader it makes up to 17 more right.
 
 ### Annotations
 

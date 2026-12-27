@@ -1,11 +1,11 @@
 """Run the COO authors' released models on one split, one stage per command.
 
     data/baseline/.venv/bin/python baseline/run.py detect
-    data/baseline/.venv/bin/python baseline/run.py read  --regions truth|detected|DBpp|small
-    data/baseline/.venv/bin/python baseline/run.py link  --regions truth|detected|DBpp|small --texts truth|read
+    data/baseline/.venv/bin/python baseline/run.py read  --regions truth|detected|DBpp|medium|small
+    data/baseline/.venv/bin/python baseline/run.py link  --regions truth|detected|DBpp|medium|small --texts truth|read|mocr
 
 `detected` is the MTSv3 detector run by the first command. Any other name reads that detector's saved regions from
-data/baseline/out/<split>_<name>.json: `DBpp` from baseline/dbnetpp.py, `small` from detector/predict.py.
+data/baseline/out/<split>_<name>.json: `DBpp` from baseline/dbnetpp.py, `medium` and `small` from detector/predict.py.
 
 Results are cached as JSON in data/baseline/out. `scripts/score_baseline.py` turns them into scores.
 """
@@ -52,7 +52,8 @@ def main():
     ap.add_argument("stage", choices=("detect", "read", "link"))
     ap.add_argument("--split", default="test")
     ap.add_argument("--regions", default="truth")
-    ap.add_argument("--texts", choices=("truth", "read"), default="truth")
+    ap.add_argument("--texts", choices=("truth", "read", "mocr"), default="truth",
+                    help="link: whose readings to use; mocr is reader/predict.py")
     ap.add_argument("--label-rotation", action="store_true",
                     help="read --regions truth the way the authors' test loader does: it turns tall crops by 90 degrees when "
                          "the TRUE text has 3 or more characters, which a real system cannot know")
@@ -105,12 +106,12 @@ def main():
         name = f"{args.split}_read_{args.regions}" + ("_label_rotation" if args.label_rotation else "")
         return save(name, out, seconds, len(keys))
 
-    if args.texts == "read":
-        texts = load(f"{args.split}_read_{args.regions}")
+    if args.texts != "truth":
+        texts = load(f"{args.split}_{args.texts}_{args.regions}")
     elif args.regions == "truth":
         texts = {k: {r.id: r.text for r in p.regions} for k, p in truth.items()}
     else:
-        raise SystemExit("error: detected regions have no true text; use --texts read")
+        raise SystemExit("error: detected regions have no true text; use --texts read or mocr")
     detector, linker = authors.Detector(), authors.Linker()
     # Region features depend only on the regions, so passes over the same regions share them.
     cache = OUT / f"{args.split}_features_{args.regions}.npz"

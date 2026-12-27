@@ -1,4 +1,4 @@
-"""A small DBNet-style text detector: ResNet-18, a feature pyramid and two pixel heads.
+"""A small DBNet-style text detector: ResNet-18 or ResNet-34, a feature pyramid and two pixel heads.
 
 Written from the paper (Liao et al., AAAI 2020, arXiv 1911.08947). The authors' repo has no licence, so none of
 its code is used here. The network predicts, per pixel, whether it is inside a shrunken sound-effect region, and
@@ -26,14 +26,27 @@ def _head(channels):
 
 
 class DBNet(nn.Module):
-    def __init__(self, pretrained=True, channels=128):
+    def __init__(self, pretrained=True, channels=128, depth=18):
         super().__init__()
-        net = torchvision.models.resnet18(weights="IMAGENET1K_V1" if pretrained else None)
+        net = getattr(torchvision.models, f"resnet{depth}")(weights="IMAGENET1K_V1" if pretrained else None)
         self.stem = nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool)
         self.stages = nn.ModuleList([net.layer1, net.layer2, net.layer3, net.layer4])
         self.lateral = nn.ModuleList(nn.Conv2d(c, channels, 1, bias=False) for c in (64, 128, 256, 512))
         self.smooth = nn.ModuleList(nn.Conv2d(channels, channels // 4, 3, padding=1, bias=False) for _ in range(4))
         self.inside, self.border = _head(channels), _head(channels)
+
+    def grow_from(self, state):
+        """Load a trained ResNet-18 version into this deeper one, without changing its output.
+
+        The first two blocks of each stage take the trained weights. Each extra block starts as the identity: its last
+        normalisation scales by zero.
+        """
+        missing, extra = self.load_state_dict(state, strict=False)
+        assert not extra and all(k.startswith("stages.") for k in missing), (missing, extra)
+        for stage in self.stages:
+            for block in stage[2:]:
+                nn.init.zeros_(block.bn2.weight)
+                nn.init.zeros_(block.bn2.bias)
 
     def forward(self, x):
         """Logits at input size. In training mode, also the logits of the threshold map."""

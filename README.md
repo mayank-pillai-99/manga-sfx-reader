@@ -1,29 +1,56 @@
-The COO authors' best released models for reading manga sound effects score 81 at detection and 78 at reading when tested alone, but only 60.0 when chained; with MTSv3, the detector their paper tests, the chain scores 49.4.
+Reading manga sound effects takes three stages, and the weakest one barely matters: in the COO authors' best released chain, one more point of detection adds about 0.67 points end to end and one of reading 0.76, but one of linking, by far the lowest-scoring stage, adds only 0.02.
 
-This repo measures that gap, and where it comes from. The benchmark is [COO](https://github.com/ku21fan/COO-Comic-Onomatopoeia) (Baek, Matsui and Aizawa, ECCV 2022). Its paper scores each stage using ground truth from the other stages. I found no published end-to-end number for it.
+This repo measures how errors compound across detection, reading and linking. The benchmark is [COO](https://github.com/ku21fan/COO-Comic-Onomatopoeia) (Baek, Matsui and Aizawa, ECCV 2022). Its paper scores each stage using ground truth from the other stages. I found no published end-to-end number for it.
 
-| Authors' released models, with MTSv3, 949 test pages | Published, alone | Measured here, alone | Measured here, chained |
+## Results
+
+All 949 test pages, with the authors' linker in every chain. Brackets are 95% intervals, resampling pages.
+
+| Detector | Reader | Detection Hmean | Reading, on the regions found | **End-to-end Hmean** | Words right, of 6,576 | Against the baseline |
+|---|---|---|---|---|---|---|
+| **DBNet++ (baseline)** | **authors'** | 80.64 | 75.88 | **60.05** [58.12, 61.94] | 3,665 | |
+| DBNet++ | manga-ocr, tuned here | 80.64 | 81.12 | **64.53** [62.64, 66.23] | 3,945 | **+4.48** [3.63, 5.40] |
+| Mine, larger | manga-ocr, tuned here | 75.25 | 79.26 | **58.56** [56.70, 60.29] | 3,457 | **-1.49** [-2.68, -0.16] |
+| Mine, larger | authors' | 75.25 | 73.73 | **54.36** [52.57, 56.23] | 3,203 | **-5.70** [-6.76, -4.62] |
+| Mine, first | manga-ocr, tuned here | 70.12 | 77.90 | **53.57** [51.68, 55.34] | 3,061 | **-6.48** [-7.89, -5.01] |
+| Mine, first | authors' | 70.12 | 71.96 | **49.25** [47.39, 51.18] | 2,810 | **-10.81** [-11.97, -9.53] |
+| MTSv3 (the paper's detector) | authors' | 67.98 | 73.46 | **49.44** [47.68, 51.06] | 3,130 | **-10.61** [-12.11, -9.09] |
+
+- **The baseline is the authors' strongest released chain.** Its stages score 80.64 at detection and 77.99 at reading alone, and 60.05 chained.
+- **My detector loses to DBNet++,** alone and end to end, with either reader. It misses more regions, above all tiny ones. It had about 7 hours of training on a laptop, over two runs. A larger backbone and higher resolution would probably help, but I have not tried them.
+- **My reader helps:** manga-ocr fine-tuned on COO reads 83.49% of the true regions, against 77.99% for the authors' reader. That adds 4.2 to 4.5 points end to end, about the same behind all three detectors it was tried with.
+- **With both of my models, the chain is still 1.49 points below the baseline.**
+
+## What one point of each stage is worth, end to end
+
+| Chain | Detection | Reading | Linking |
 |---|---|---|---|
-| Detection Hmean | 68.0 | 67.98 | 67.98 |
-| Recognition accuracy | 81.2 | 81.21 | 73.46 |
-| Link Hmean | 70.2 | 69.23 | 13.02 |
-| **End-to-end Hmean** | none found | | **49.44** |
+| DBNet++ + authors' reader (baseline) | 0.67 [0.62, 0.71] | 0.76 [0.74, 0.78] | 0.02 [0.01, 0.03] |
+| DBNet++ + tuned manga-ocr | 0.74 [0.70, 0.79] | 0.76 [0.74, 0.78] | 0.02 [0.01, 0.03] |
+| Mine, larger + authors' reader | 0.71 [0.67, 0.75] | 0.71 [0.68, 0.73] | 0.03 [0.02, 0.05] |
+| Mine, larger + tuned manga-ocr | 0.79 [0.76, 0.83] | 0.72 [0.70, 0.74] | 0.03 [0.01, 0.04] |
+| Mine, first + authors' reader | 0.74 [0.70, 0.77] | 0.66 [0.64, 0.68] | 0.02 [0.01, 0.04] |
+| Mine, first + tuned manga-ocr | 0.83 [0.79, 0.86] | 0.67 [0.64, 0.69] | 0.02 [0.01, 0.03] |
+| MTSv3 + authors' reader | 0.71 [0.68, 0.74] | 0.64 [0.62, 0.66] | 0.00 [-0.02, 0.01] |
 
-The 81.21 uses the authors' test rule, which looks at the length of the true text. Without it the reader scores 77.99, and the chain runs without it. The 69.23 counts a repeated link once; with the authors' counting it is 70.76.
+Detection and reading are worth about the same, because every word needs both. Linking is worth little because only 177 links exist among 6,576 words. The test fixes a random tenth of one stage's errors and measures the end-to-end gain.
 
-The published figures are from the leaderboard in the COO GitHub README, one released checkpoint each. The paper reports averages of three training runs, which differ. [STATUS.md](STATUS.md) gives the source and exact definition of each.
+Real model swaps agree for reading: the slope predicts +4.00 behind DBNet++ and the measured gain is +4.48. For detection the real gain is larger, about 1 point per point when I swap one DBNet-style detector for a better one, because a better detector also finds regions that are easier to read.
 
-## Changing the detector
+## Against the published numbers
 
-The authors' reader and linker stay the same. Brackets are 95% intervals.
+| Authors' released models | Published, alone | Measured here, alone | Chained, DBNet++ | Chained, MTSv3 |
+|---|---|---|---|---|
+| Detection Hmean, DBNet++ | 72.9 | 80.64 | 80.64 | |
+| Detection Hmean, MTSv3 | 68.0 | 67.98 | | 67.98 |
+| Recognition accuracy | 81.2 | 81.21 | 75.88 | 73.46 |
+| Link Hmean | 70.2 | 69.23 | 35.40 | 13.02 |
+| **End-to-end Hmean** | none found | | **60.05** | **49.44** |
 
-| Detector | Detection Hmean | End-to-end Hmean | Words right, of 6,576 |
-|---|---|---|---|
-| MTSv3 | 67.98 | 49.44 [47.7, 51.1] | 3,130 |
-| Small detector trained here, 11.5M parameters | 70.12 | 49.25 [47.4, 51.2] | 2,810 |
-| DBNet++, from the authors' leaderboard | 80.64 | 60.05 [58.1, 61.9] | 3,665 |
-
-The small detector beats MTSv3 by 2.1 points alone, but ties with it end to end and gets fewer words right. It is well behind DBNet++. The 80.64 is higher than the leaderboard's 72.9 for the same weights, because image size and thresholds were chosen on validation pages here.
+- The published figures are from the leaderboard in the COO GitHub README, one released checkpoint each. The paper reports averages of three training runs, which differ. [STATUS.md](STATUS.md) gives the source and exact definition of each.
+- DBNet++ scores higher here than published, with the same weights, because image size and thresholds were chosen on validation pages.
+- The 81.21 uses the authors' test rule, which looks at the length of the true text. Without it the reader scores 77.99, and the chains run without it.
+- The 69.23 counts a repeated link once; with the authors' counting it is 70.76.
 
 Full breakdown and current state: [STATUS.md](STATUS.md).
 
@@ -48,22 +75,31 @@ baseline/run_all.sh
 .venv/bin/python scripts/score_baseline.py
 ```
 
-To train the small detector and compare it with MTSv3 and DBNet++ (about 3 hours of training on an M3 Pro, plus about an hour of scoring):
+To train the detectors and the reader and score every chain (about 9 hours of training on an M3 Pro, plus about 3 hours of scoring):
 
 ```bash
+scripts/fetch_reader.sh                             # the released manga-ocr weights, 444 MB
 uv venv --python 3.12 data/detector/.venv
-uv pip install --python data/detector/.venv/bin/python -r detector/requirements.txt -e .
+uv pip install --python data/detector/.venv/bin/python -r detector/requirements.txt -r reader/requirements.txt -e .
 P=data/detector/.venv/bin/python
-$P detector/train.py
-$P detector/predict.py --split val --sweep          # thresholds are chosen on validation
-$P detector/predict.py --split test                 # then test is run once
+$P detector/train.py small
+$P detector/predict.py small --split val --sweep    # settings are chosen on validation
+$P detector/predict.py small --split test           # then test is run once
+$P detector/train.py medium
+$P detector/predict.py medium --split val --sweep --zooms 1 1.25 1.5 1.75 2
+$P detector/predict.py medium --split test
 $P baseline/dbnetpp.py --split val --sample 5 --sweep
 $P baseline/dbnetpp.py --split test
-for name in small DBpp; do
+$P reader/train.py
+$P reader/predict.py --regions truth DBpp medium small
+$P reader/predict.py --regions truth --model original
+for name in small medium DBpp; do
   data/baseline/.venv/bin/python baseline/run.py read --regions $name
   data/baseline/.venv/bin/python baseline/run.py link --regions $name --texts read
+  data/baseline/.venv/bin/python baseline/run.py link --regions $name --texts mocr
 done
-.venv/bin/python scripts/score_detectors.py
+.venv/bin/python scripts/score_chains.py
+.venv/bin/python scripts/sensitivity.py
 ```
 
 The demo shell draws a predictions file over a page image. It contains no model.
@@ -87,6 +123,7 @@ npm --prefix web run dev
 ## Licences
 
 - The authors' code and weights are downloaded, not copied here. The MTSv3 code is CC BY-NC 4.0. The DBNet++ code has no licence file, so none of it is copied.
+- The reader starts from [manga-ocr](https://huggingface.co/kha-white/manga-ocr-base), Apache-2.0. It was pretrained partly on dialogue from Manga109-s, which overlaps these volumes, so it may have seen dialogue from test volumes. It was not trained on COO's sound-effect labels.
 - COO annotations: CC BY 4.0. They are downloaded, not committed.
 - Manga109 images: gated, no redistribution. They are never committed, and `.gitignore` excludes all image files.
 - No sample page is included yet. One will be added with its source and terms.
