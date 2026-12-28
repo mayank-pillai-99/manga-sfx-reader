@@ -1,0 +1,68 @@
+{
+  "chain": {
+    "gap": 2.0,
+    "ratio": 2,
+    "text": "either",
+    "known": 5,
+    "whole": 5
+  },
+  "alone": {
+    "gap": 2.5,
+    "ratio": 5,
+    "text": "either",
+    "known": 2,
+    "whole": 5
+  },
+  "val": {
+    "chain": {
+      "settings": {
+        "gap": 2.0,
+        "ratio": 2,
+        "text": "either",
+        "known": 5,
+        "whole": 5
+      },
+      "real": {
+        "link": 27.906976744186046,
+        "right": 30,
+        "made": 54,
+        "true": 161,
+        "end_to_end": 60.97302391329956,
+        "words_right": 2588
+      },
+      "true": {
+        "link": 44.81327800829875,
+        "right": 54,
+        "made": 80,
+        "true": 161,
+        "end_to_end": 95.52768838086783,
+        "words_right": 4304
+      }
+    },
+    "alone": {
+      "settings": {
+        "gap": 2.5,
+        "ratio": 5,
+        "text": "either",
+        "known": 2,
+        "whole": 5
+      },
+      "real": {
+        "link": 28.79377431906615,
+        "right": 37,
+        "made": 96,
+        "true": 161,
+        "end_to_end": 60.32460608932591,
+        "words_right": 2546
+      },
+      "true": {
+        "link": 55.47945205479452,
+        "right": 81,
+        "made": 131,
+        "true": 161,
+        "end_to_end": 95.68907750725933,
+        "words_right": 4284
+      }
+    }
+  }
+}

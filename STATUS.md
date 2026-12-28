@@ -1,6 +1,8 @@
 # Status
 
-Phase 4, reader: done, after one more time-boxed detector run. Waiting for a go-ahead before Phase 5.
+Phase 5, linker: done. Waiting for a go-ahead before Phase 6.
+
+**The thesis:** stage score and stage importance are different things, and importance depends on how often the stage fires. The lowest-scoring stage, linking, is nearly irrelevant, because only 177 links exist among 6,576 words.
 
 ## The baseline is DBNet++ at 60.05 end to end
 
@@ -22,10 +24,10 @@ All 949 test pages, with the authors' linker in every chain. Brackets are 95% in
 | Mine, first | authors' | 70.12 | 71.96 | **49.25** [47.39, 51.18] | 2,810 | **-10.81** [-11.97, -9.53] |
 | MTSv3 (the paper's detector) | authors' | 67.98 | 73.46 | **49.44** [47.68, 51.06] | 3,130 | **-10.61** [-12.11, -9.09] |
 
-**My detector loses to DBNet++, alone and end to end, with either reader.** With both of my models the chain is still 1.49 points below the authors' released baseline. The only chain that beats the baseline uses their detector and my reader.
+**My detector loses to DBNet++, by 5.39 points alone [4.42, 6.31] and 5.70 end to end [4.62, 6.76] with the authors' reader.** With both of my models the chain is still 1.49 points below the authors' released baseline. The only chain that beats the baseline uses their detector and my reader.
 
 - **Why it loses:** it misses more regions, 2,204 of 6,765 against 1,706. The largest gap is on tiny ones: under about 30 pixels across it finds 34%, against 45% for DBNet++. It also does worse on very large ones, over about 200 pixels: 67% against 75%.
-- **What more compute would change (a judgement, not a measurement):** the validation score was still rising when the time ran out (71.6, 71.9, 72.3 at epochs 12, 15 and 18, on a third of the pages), but only slowly, so more epochs alone would probably not close a 5-point gap. A ResNet-50 backbone, which takes 1.8 times as long per step on this laptop, and training at higher resolution for the tiny regions are the more likely gains. Neither was tried.
+- **What more compute would change (a judgement, not a measurement):** the validation score was still rising when the time ran out (71.6, 71.9, 72.3 at epochs 12, 15 and 18, on a third of the pages), but only slowly, so more epochs alone would probably not close a 5-point gap. A ResNet-50 backbone, which takes 1.8 times as long per step on this laptop, and training at higher resolution for the tiny regions are the more likely gains. Neither was tried, so how far they would go is unknown. Matching DBNet++ would be worth about 6 points end to end: with the tuned reader the measured gap is 5.97 [4.85, 7.07].
 
 ### What one point of each stage is worth, end to end
 
@@ -69,6 +71,50 @@ What this says:
 - **A real detection point is worth about 1.0, not 0.7,** in these DBNet-style swaps, because a better detector also gives the reader easier regions. Adding the reading change that came with it predicts +4.97 and +5.36.
 - **Hmean can hide this.** MTSv3 has the lowest detection Hmean but finds more regions than my first detector, and ties with it end to end.
 
+### Linking: rules, the trained linker, and perfect linking
+
+From `scripts/score_linkers.py`, saved in `results/linkers.json`. End-to-end gain over no linker at all:
+
+| Detector | Reader | No linker | Rules | Authors' linker | Perfect linking |
+|---|---|---|---|---|---|
+| DBNet++ | authors' | 59.31 | +0.39 [0.13, 0.68] | +0.74 [0.41, 1.08] | +1.34 |
+| DBNet++ | tuned manga-ocr | 63.57 | +0.46 [0.17, 0.78] | +0.96 [0.63, 1.34] | **+1.40** |
+| Mine, larger | authors' | 53.87 | +0.19 [-0.06, 0.46] | +0.49 [0.19, 0.84] | +0.98 |
+| Mine, larger | tuned manga-ocr | 57.87 | +0.28 [0.03, 0.55] | +0.69 [0.38, 1.05] | +1.10 |
+| Mine, first | authors' | 48.69 | +0.27 [0.01, 0.55] | +0.56 [0.22, 0.90] | +1.07 |
+| Mine, first | tuned manga-ocr | 52.73 | +0.33 [0.05, 0.61] | +0.84 [0.51, 1.23] | +1.17 |
+| MTSv3 | authors' | 48.62 | +0.32 [0.06, 0.55] | +0.82 [0.55, 1.07] | +0.72 |
+
+- **Why no linker was trained:** perfect linking adds at most 1.40 points to any chain here. The authors' trained linker already gets 0.96 of that.
+- **Score against importance:** on true regions and texts the authors' linker scores 70.73 link Hmean and the rules 48.00, a gap of 22.7 points. End to end, behind DBNet++ and the tuned reader, the gap is 0.50 [0.21, 0.83].
+- **The rules are not competitive.** They trail the authors' linker by 0.29 to 0.51 points in every chain. In five of the seven chains the 95% interval excludes zero.
+- **Most of what any linker gains is fewer wrong words, not more right ones.** Behind DBNet++ and the tuned reader the rules get 4 more words right, the authors' linker 17 and perfect linking 56.
+- **With all three of my stages** (larger detector, tuned reader, rules) the chain scores 58.15, below the baseline by 1.90 [0.59, 3.09].
+- **Panels do not help.** Requiring both fragments to share a panel adds at most 0.03 points, even with Manga109's own annotated panels. A real panel detector could not do better by much, so none was added.
+
+The rules, in `linker/rules.py`: the gap is at most 2 times the size of the larger fragment, the second lies right of or below the first, one is at most twice the area of the other, and the text fits. The text fits if the second fragment starts with a character that rarely starts a word (ッ, ン, ー and similar), or if the joined text occurs at least 5 times as a word in the training labels. A first fragment that is itself a word more than 5 times as common as the joined text is left alone. The word counts come from the training labels. Settings were chosen on validation behind my detector and reader, and test was run once. The link Hmean alone uses its own validation-chosen settings.
+
+The 70.73 drops invalid links, as the chains do. Without that the authors' linker scores 69.23.
+
+### Had the reader seen the test volumes?
+
+**Partly, and the gain holds without them.** From `scripts/check_contamination.py`, saved in `results/contamination.json`.
+
+- **What manga-ocr trained on:** its [training code](https://github.com/kha-white/manga-ocr/blob/master/manga_ocr_dev/data/process_manga109s.py) reads the text boxes of the 2021-02-28 release of Manga109-s, 90% of them picked at random, plus synthetic text.
+- **Which volumes:** the [dataset's site](https://manga109.github.io/manga109-project-website/en/explore.html) flags the 87 Manga109-s volumes. Six test volumes are among them (LoveHina 14, SaladDays 18, ParaisoRoad, MAD_STONE, MukoukizuNoChonbo, SyabondamaKieta). Four are not (MoeruOnisan 19, HighschoolKimengumi 20, ShimatteIkouze 26, TotteokiNoABC). This is the site's list as of 2026-12-28, assumed to match the 2021 release, which also had 87 volumes.
+- So the fallback, scoring the newest volumes, was not needed.
+
+| Test regions | Count | Authors' reader | manga-ocr as released | manga-ocr, fine-tuned here | Gain |
+|---|---|---|---|---|---|
+| All | 6,765 | 77.99 | 30.85 | 83.49 | +5.50 [4.53, 6.45] |
+| **4 volumes manga-ocr never saw** | 4,104 | 80.17 | 34.33 | **85.14** | **+4.97** [3.64, 6.19] |
+| 6 volumes in its training data | 2,661 | 74.63 | 25.48 | 80.95 | +6.31 [4.74, 7.85] |
+| of those, regions touching a text box it could have trained on | 312 | 67.31 | 43.27 | 80.13 | +12.82 [7.64, 17.71] |
+
+- **It holds end to end on the clean volumes:** +3.61 [2.34, 4.83] behind DBNet++, and +3.91 [2.80, 5.07] behind my larger detector.
+- **Limitation:** the gain is larger on the seen volumes, end to end +5.80 [4.35, 7.28] and +4.66 [3.29, 6.09]. Some of the overall gain may therefore be memory. The groups also differ in age and style, so this is not proof either way, and four volumes is a small test. Two of the four show no clear gain on their own: ShimatteIkouze +1.48 [-2.56, 5.69] and TotteokiNoABC +3.15 [0.00, 6.33].
+- **Correction:** an earlier version of this file said manga-ocr's training data did not include sound-effect labels. Some sound effects also carry a Manga109 text box, so it could have trained on some of these drawings directly. They are the 312 regions in the last row.
+
 ### The reader alone
 
 All 6,765 true test regions, whole text exactly right:
@@ -82,7 +128,7 @@ All 6,765 true test regions, whole text exactly right:
 
 - The gain over the authors' reader is 5.50 points, 95% [4.53, 6.45]. The chains use neither reader with the length hint.
 - Trained for 4 epochs, 2.4 hours on an M3 Pro. 8 were planned, but would have taken about 5 hours. Validation was still rising (72.6, 79.9, 84.4, 86.6), so this is probably not its limit.
-- **Possible head start:** manga-ocr was pretrained on dialogue from Manga109-s, 87 of these 109 volumes, so it may have seen dialogue from the test volumes. That does not include COO's sound-effect labels, and as released it reads only 30.85%. Not ruled out.
+- manga-ocr had seen 6 of the 10 test volumes. The section above measures what that changes.
 - Weights: `kha-white/manga-ocr-base`, Apache-2.0, pinned in `scripts/fetch_reader.sh`.
 
 ### The extra detector run
@@ -105,7 +151,7 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 
 2026-12-26:
 
-- **Phase 5 is cut down to a rule-based linker. No learned linker will be built.** This follows from a Phase 2 finding. With the baseline detector and reader, perfect linking would add only 0.72 points end to end (48.62 to 49.34). The authors' learned linker adds 0.82, but gets 15 fewer words right: it gains by merging false detections, not by linking. Phase 3 checked this behind two more detectors, see "Linking, for Phase 5".
+- **Phase 5 is cut down to a rule-based linker. No learned linker will be built.** This follows from a Phase 2 finding. With the baseline detector and reader, perfect linking would add only 0.72 points end to end (48.62 to 49.34). The authors' learned linker adds 0.82, but gets 15 fewer words right: it gains by merging false detections, not by linking. Phase 3 checked this behind two more detectors, see the linker table under Results.
 - **Every published number now carries its source and definition.** See the table below.
 - **The end-to-end number always carries its 95% interval.**
 - **No latency is reported yet.** The Phase 2 runs shared a GPU. It will be measured again, with nothing else running, in a later phase.
@@ -117,6 +163,7 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 - Phase 2: the authors' released detector, reader and linker, run alone and chained on the 949 test pages, on an M3 Pro. Kaggle was not needed.
 - Phase 3: a small detector trained on the 8,763 training pages, compared alone and chained with MTSv3 and DBNet++.
 - Phase 4: a larger detector, manga-ocr fine-tuned on the COO text, both readers chained behind the detectors, and the sensitivity table.
+- Phase 5: a rule-based linker, compared with the authors' trained one and with perfect linking, and a check of what manga-ocr had seen before.
 - Access: full Manga109 (2026 release) approved and downloaded on 2026-12-26. The zip's SHA-256 matches Hugging Face. It is not in git.
 
 ## Numbers
@@ -200,19 +247,7 @@ The first detector (`small` in the code):
 - Weights are from epoch 18, the best on a third of the validation pages. Thresholds were chosen on all 890 validation pages (Hmean 71.58 there). Test was run once.
 - On those validation pages the score rose only 1.2 points from epoch 16 to 18 and fell 0.2 at epoch 20, so more epochs on the same schedule would probably add little. That is a judgement, not a measurement.
 
-**Linking, for Phase 5.** End-to-end gain over no linker at all:
-
-| Detector | Reader | Authors' linker | Words right | Perfect linking | Words right |
-|---|---|---|---|---|---|
-| DBNet++ | authors' | +0.74 | 0 | +1.34 | +54 |
-| DBNet++ | tuned manga-ocr | +0.96 | +17 | +1.40 | +56 |
-| Mine, larger | authors' | +0.49 | -11 | +0.98 | +40 |
-| Mine, larger | tuned manga-ocr | +0.69 | +4 | +1.11 | +46 |
-| Mine, first | authors' | +0.56 | -6 | +1.07 | +42 |
-| Mine, first | tuned manga-ocr | +0.84 | +11 | +1.17 | +46 |
-| MTSv3 | authors' | +0.82 | -15 | +0.72 | +33 |
-
-The case for the cut holds: perfect linking is worth at most 1.40 points. Two earlier statements were too broad. "The linker adds more than perfect linking would" is true only with MTSv3. "It never makes more words right" is true only with the authors' reader: with the better reader it makes up to 17 more right.
+**Linking.** The numbers are in the linker table under Results. Two earlier statements were too broad. "The linker adds more than perfect linking would" is true only with MTSv3. "It never makes more words right" is true only with the authors' reader: with the better reader it makes up to 17 more right.
 
 ### Annotations
 
@@ -235,7 +270,7 @@ Images against annotations (`scripts/check_images.py`):
 
 Checks on the evaluation script:
 
-- 36 unit tests pass. They also caught all 12 bugs planted in the scorer on purpose. That was a one-off check.
+- 43 unit tests pass: 36 for the scorer, 7 for the linking rules. The scorer's also caught all 12 bugs planted in it on purpose. That was a one-off check.
 
 - Ground truth scored against itself gives 100 on every metric.
 - Detection P/R/H equals the authors' `MTSv3/COO_eval` script to three decimals on three sets of synthetic jittered boxes over the test split. This was a one-off check and is not in the repo.
