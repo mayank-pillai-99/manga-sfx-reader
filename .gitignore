@@ -22,3 +22,9 @@ next-env.d.ts
 # written by next dev
 web/AGENTS.md
 web/CLAUDE.md
+# exported weights, trained on Manga109, and the runtime copied from node_modules
+web/public/models/
+web/public/ort/
+# the two sample pages, which are free to share: see README.md
+!web/public/samples/blackjack-vol1-p39.jpg
+!web/public/samples/drawn.png

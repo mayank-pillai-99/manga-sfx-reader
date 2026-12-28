@@ -1,6 +1,6 @@
 # Status
 
-Phase 5, linker: done. Waiting for a go-ahead before Phase 6.
+Phase 6, web app: done. Waiting for a go-ahead before Phase 7.
 
 **The thesis:** stage score and stage importance are different things, and importance depends on how often the stage fires. The lowest-scoring stage, linking, is nearly irrelevant, because only 177 links exist among 6,576 words.
 
@@ -141,6 +141,11 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 
 ## Changes to the plan
 
+2026-12-28:
+
+- **The README leads with the clean number.** The first line says 3.6 points end to end, not "about 5": 4.97 is the reader's gain in accuracy on its own, and 3.61 is what reaches the end of the chain, both on the four volumes manga-ocr never saw.
+- **The unfamiliar page is drawn by code, not by a person with a pen.** A page drawn on paper can be uploaded in the app.
+
 2026-12-27:
 
 - **The baseline is DBNet++, not MTSv3.** See above.
@@ -164,6 +169,7 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 - Phase 3: a small detector trained on the 8,763 training pages, compared alone and chained with MTSv3 and DBNet++.
 - Phase 4: a larger detector, manga-ocr fine-tuned on the COO text, both readers chained behind the detectors, and the sensitivity table.
 - Phase 5: a rule-based linker, compared with the authors' trained one and with perfect linking, and a check of what manga-ocr had seen before.
+- Phase 6: a Next.js app with upload, a baseline or mine toggle that colours the differences, and an edit box per region that logs corrections. My models run in the browser as ONNX. The baseline runs on a local server, for licence and size reasons given in the README. Two sample pages, neither from Manga109.
 - Access: full Manga109 (2026 release) approved and downloaded on 2026-12-26. The zip's SHA-256 matches Hugging Face. It is not in git.
 
 ## Numbers
@@ -278,8 +284,8 @@ Checks on the evaluation script:
 
 ## Blocked
 
-Nothing.
+Nothing. One known bug is left in: the detector drops a region when growing its outline leaves a stray sliver. It costs 10 regions on test, 75.25 against 75.29 if fixed. See the README.
 
 ## Decisions needed
 
-None.
+- **Whether to put the app online.** The two sample pages with their saved results can be deployed now. Live models cannot until Manga109's maintainers (support_comic@hal.t.u-tokyo.ac.jp) agree to weights trained on their images being published. Going public also starts a one-month limit for emailing info@densho810.com about the *Black Jack* page.

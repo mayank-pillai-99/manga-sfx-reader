@@ -1,14 +1,17 @@
-In reading manga sound effects, the lowest-scoring stage is nearly irrelevant: linking split words scores only 35 Hmean, against 81 for detection and 76 for reading, but one more point of linking adds 0.02 points end to end, against 0.67 for detection and 0.76 for reading.
+In a three-stage manga SFX pipeline, a fine-tuned reader adds 3.6 points end to end on volumes its base model never saw, while a linker that is 23 points better on its own adds 0.5, because only 177 links exist among 6,576 words.
 
-The reason is that only 177 links exist among 6,576 words. **Stage score and stage importance are different things, and importance depends on how often the stage fires.**
+Everything else here is evidence for that sentence. Stage score and stage importance are different things, and importance depends on how often the stage fires.
 
-| One more point of | adds, end to end |
-|---|---|
-| Detection | **0.67** [0.62, 0.71] |
-| Reading | **0.76** [0.74, 0.78] |
-| Linking | **0.02** [0.01, 0.03] |
+| Change | Better alone by | Better end to end by |
+|---|---|---|
+| **Reader:** manga-ocr fine-tuned here, against the authors' reader, on the 4 test volumes manga-ocr never saw | 4.97 points of accuracy [3.64, 6.19], 80.17 to 85.14 | **3.61** [2.34, 4.83] |
+| **Linker:** the authors' trained linker, against simple rules, on all 10 test volumes, end to end behind my reader | 22.7 points of link Hmean, 48.00 to 70.73 | **0.50** [0.21, 0.83] |
 
-These are for the COO authors' best released chain on the 949 test pages, with 95% intervals. [Six more chains](#what-one-point-of-each-stage-is-worth-end-to-end) give the same picture.
+**Why "never saw" matters.** manga-ocr was pretrained on manga that includes six of the ten test volumes, so a gain measured on all ten could be partly memory. On the four it never saw, the gain holds. On all ten it is larger, 4.48 end to end, so I lead with the clean number. [The full check](#had-the-reader-seen-the-test-volumes).
+
+**What one more point of each stage adds, end to end:** detection **0.67** [0.62, 0.71], reading **0.76** [0.74, 0.78], linking **0.02** [0.01, 0.03].
+
+The table and the slopes use DBNet++, the COO authors' best released detector. Brackets are 95% intervals, resampling pages. [Seven chains](#what-one-point-of-each-stage-is-worth-end-to-end) give the same picture.
 
 This repo measures how errors compound across detection, reading and linking. The benchmark is [COO](https://github.com/ku21fan/COO-Comic-Onomatopoeia) (Baek, Matsui and Aizawa, ECCV 2022). Its paper scores each stage using ground truth from the other stages. I found no published end-to-end number for it.
 
@@ -152,12 +155,52 @@ $P reader/predict.py --split val --regions medium
 .venv/bin/python scripts/score_linkers.py
 ```
 
-The demo shell draws a predictions file over a page image. It contains no model.
+## The web app
+
+Upload a manga page and see its sound effects outlined, read and joined. A toggle switches between the baseline and my models and colours where they differ. Every reading has an edit box; each correction is added to `data/corrections.jsonl` with the time, page, model, region, old reading and new one.
 
 ```bash
+uv pip install --python $P onnx==1.24.0 onnxruntime==1.32.0 onnxscript==0.7.2
+$P web/export/export.py                                    # my models, for the browser
+data/baseline/.venv/bin/python baseline/serve.py           # the baseline; leave it running
 npm --prefix web install
-npm --prefix web run dev
+npm --prefix web run build && npm --prefix web run start   # http://localhost:3000
 ```
+
+The two sample pages come with saved results, so they work without either set of models.
+
+- **My models run in the browser.** The detector uses the GPU through WebGPU when there is one, and the reader uses the processor. The reader's weights are stored in 8 bits, 119 MB instead of 460. That changed 8 of 371 validation readings and left the number right the same, 321. On 12 more pages of the sample volume the browser found the same 73 regions as the Python code and read all 73 the same; it also found one that Python dropped, [explained below](#a-bug-the-browser-found). The linking rules make the same 168 links in both on all 1,839 validation and test pages.
+- **The baseline runs on a server, and has to.** The DBNet++ repository has no licence and the MTSv3 code is non-commercial, so I can't pass on converted copies of either. The authors' linker also needs a 2.4 GB word-vector file, too large to send to a browser.
+- **The app is not deployed.** My weights were trained on Manga109, so its maintainers must be asked before the weights are published. Until then each user exports their own.
+- Every page is resized to the height of a Manga109 page first, because both detectors learned letter sizes at that scale.
+
+### The sample pages
+
+| | Manga page | Unfamiliar lettering |
+|---|---|---|
+| What | 『ブラックジャックによろしく』 佐藤秀峰, *Give My Regards to Black Jack*, SHUHO SATO, volume 1, page 39 of the PDF, unchanged | Four katakana sound effects drawn for this repo |
+| Source | [densho810.com/free](https://densho810.com/free/), the publisher's own page, file `001bj.zip` | `web/export/draw_sample.py` |
+| Licence | The publisher's terms of use on that page, last revised 2017-08-31: free to copy, publish and adapt, commercially or not, if the title and author are shown | Made for this project, so no one else's rights are involved |
+| Retrieved | 2026-12-28 | Made 2026-12-28 |
+
+The publisher also asks for an email to info@densho810.com within a month of publishing something that uses the work.
+
+The second page is an honest out-of-distribution test. It is drawn by code, stroke by stroke, with no font. It is not pen on paper. **My models fail on it:**
+
+| Drawn | Baseline | Mine |
+|---|---|---|
+| ドンッ, in two pieces far apart | finds only ド | not found |
+| ザー | **ザー** | not found |
+| ガタッ | **ガタッ** | not found |
+| ピカッ, white on black | not found | ピカ, missing the ッ |
+
+The baseline reads two of four and mine none. The misses are the detector's, the same weakness as on the test set. It is one page, so it shows a failure and does not measure a rate.
+
+### A bug the browser found
+
+My detector grows each region's outline before returning it, and throws the region away if the result comes back in more than one piece. Sometimes the second piece is only a stray sliver, and a good region is lost. The browser's geometry library rounds differently, kept one such region, and gave the bug away.
+
+On the 949 test pages it loses 10 regions, 6 of them correct. Fixing it would move detection from 75.25 to 75.29. I have left it in, so every number here still comes from the same detector.
 
 ## How scoring works
 
@@ -176,4 +219,5 @@ npm --prefix web run dev
 - The reader starts from [manga-ocr](https://huggingface.co/kha-white/manga-ocr-base), Apache-2.0. It was pretrained partly on dialogue from Manga109-s, which includes 6 of the 10 test volumes; see above for what that changes.
 - COO annotations: CC BY 4.0. They are downloaded, not committed.
 - Manga109 images: gated, no redistribution. They are never committed, and `.gitignore` excludes all image files.
-- No sample page is included yet. One will be added with its source and terms.
+- The two sample pages are free to share. [Their sources and terms](#the-sample-pages). No Manga109 page is included.
+- `web/app/words.json` counts the words in COO's training labels, CC BY 4.0.
