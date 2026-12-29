@@ -1,6 +1,6 @@
 # Status
 
-Phase 7, results and write-up: built and measured. Publishing the site is waiting on two things, listed under [Decisions needed](#decisions-needed).
+Phase 7, results and write-up: done. The public site shows the two sample pages, with uploads off until Manga109 agrees to the weights being published.
 
 **The thesis:** stage score and stage importance are different things, and importance depends on how often the stage fires. The lowest-scoring stage, linking, is nearly irrelevant, because only 177 links exist among 6,576 words.
 
@@ -295,5 +295,4 @@ Nothing. One known bug is left in: the detector drops a region when growing its 
 
 ## Decisions needed
 
-- **Whether the trained weights may be published.** The site needs my detector and fine-tuned reader in public. Manga109-s's terms allow publishing trained models if the dataset is named. The terms of the full Manga109, which I trained on, do not mention models. It has 22 volumes that Manga109-s does not.
-- **A Vercel login,** which only the account's owner can do.
+- **When to ask Manga109 about the weights** (support_comic@hal.t.u-tokyo.ac.jp). Uploads on the public site need my detector and fine-tuned reader in public. Manga109-s's terms allow publishing trained models if the dataset is named. The terms of the full Manga109, which I trained on, do not mention models, and 15 of the 89 training volumes are only in the full set. Until they agree, uploads stay off.

@@ -174,11 +174,11 @@ M3 Pro MacBook on battery, one system at a time, after a warm-up. The browser al
 
 ## The web app
 
-A static site: every model runs in the visitor's browser, and an uploaded page never leaves it.
+A static site with two sample pages. Uploads work only in a copy you build with your own weights, because mine were trained on Manga109 and are not published. There, every model runs in the browser, and an uploaded page never leaves it.
 
 - **Trace.** Click a word to see the region the detector found and its score, what the reader was given and how sure it was of each character, and why the pieces were joined or left apart.
-- **Sliders.** Detection confidence and overlap, with the region and word counts changing as they move. The joining rules rerun each time.
-- **Before and after fine-tuning.** An upload is read twice, by manga-ocr as released and by the fine-tuned reader, on the same regions.
+- **Sliders.** Detection confidence and overlap, with the region and word counts changing as they move. The joining rules rerun each time, on the public site too.
+- **Before and after fine-tuning.** Each page is read twice, by manga-ocr as released and by the fine-tuned reader, on the same regions.
 - **The authors' models** appear on the two sample pages only, as results computed beforehand. They can't be shipped: DBNet++'s repository has no licence, the MTSv3 code is non-commercial, and the linker needs a 2.4 GB word-vector file.
 - **Corrections** are kept in the visitor's browser and can be downloaded.
 
@@ -188,7 +188,7 @@ The readers are stored with 8-bit weights, 119 MB each instead of 460. On 371 va
 uv pip install --python $P onnx==1.24.0 onnxruntime==1.32.0 onnxscript==0.7.2
 $P web/export/export.py                       # the models, for the browser
 npm --prefix web install
-npm --prefix web run build && npm --prefix web start   # http://localhost:3000
+npm --prefix web run build && npm --prefix web start   # http://localhost:3000, with uploads on
 ```
 
 To remake the saved results and the numbers on the results page:

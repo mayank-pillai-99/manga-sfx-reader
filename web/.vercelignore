@@ -1,0 +1,6 @@
+# The weights were trained on Manga109 and are not published. This also keeps local build output out.
+public/models
+public/ort
+out
+.next
+node_modules

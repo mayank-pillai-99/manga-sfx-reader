@@ -18,11 +18,12 @@ const NAMES: Record<Shown, string> = { tuned: "Fine-tuned", released: "As releas
 const ABOUT: Record<Shown, string> = {
   tuned: "This project's detector, manga-ocr fine-tuned on sound effects, and joining rules.",
   released: "The same regions and rules, read by manga-ocr before fine-tuning.",
-  baseline: "The COO authors' own detector, reader and linker. These results were computed beforehand: the models are too large for a browser, so they are only shown on the two sample pages.",
+  baseline: "The COO authors' own detector, reader and linker. These results were computed beforehand: the models are too large for a browser, so they only appear on the two sample pages.",
 };
 const STATUS: Record<Status, string> = { same: "Same in both", reads: "Read differently", only: "Only this one found it" };
 const CONFIDENCE = 0.65, OVERLAP = 1, FLOOR = 0.3; // the values used for every published number, and the lowest on offer
 const MAX_HEIGHT = 3000;
+const UPLOADS = process.env.UPLOADS === "on"; // see next.config.ts
 
 /** The page's pixels, upright and at a sensible size, and the original file to show on screen. */
 async function openPage(file: Blob, name: string): Promise<Page> {
@@ -187,16 +188,20 @@ export default function Home() {
         <h1>Manga sound-effect reader</h1>
         <p>Finds the hand-drawn sound effects on a manga page, reads them, and joins the pieces of split words. Click any word to see how it got there.</p>
         <div className="controls">
-          <label className="button primary">
-            Upload a page
-            <input type="file" accept="image/*" onChange={upload} />
-          </label>
-          <span>or try</span>
+          {UPLOADS && (
+            <label className="button primary">
+              Upload a page
+              <input type="file" accept="image/*" onChange={upload} />
+            </label>
+          )}
+          <span>{UPLOADS ? "or try" : "Sample pages"}</span>
           {SAMPLES.map((s) => (
             <button key={s.file} className="button" aria-pressed={page?.name === s.file} onClick={() => openSample(s.file)}>{s.label}</button>
           ))}
         </div>
-        <p className="note">Your page stays on your device. The models run in your browser, and the first upload downloads 324 MB of them.</p>
+        <p className="note">{UPLOADS
+          ? "Your page stays on your device. The models run in your browser, and the first upload downloads 324 MB of them."
+          : "The models ran on these two pages beforehand. The thresholds, joining rules and comparisons run live as you change them. You can't upload your own page here, because the models were trained on Manga109 images and are not published."}</p>
         {error && <p role="alert">{error}</p>}
       </header>
 
