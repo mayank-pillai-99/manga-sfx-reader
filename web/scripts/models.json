@@ -1,0 +1,8 @@
+{
+  "detector.onnx": "22c493b33ac09f3a47c60aa3393a9258447f0cdecbfde7fa07c6aca1dea058a1",
+  "reader.json": "143a56d1c5100ccba1bbde25d4bf1e790acfbd077aad48a7f89a2bf9a4abee25",
+  "released-decoder.onnx": "7cce0c9f47ebc5b6b7a00af1622304cb1b8c21a82319c252d8e1b9048d6e6fff",
+  "released-encoder.onnx": "aab15ce09d9e43939bedb12d27c7b05e56a548185e79ac526af8382041824543",
+  "tuned-decoder.onnx": "0ce2cceb0a6c2d45b225daf060c74d49d9c54de1a57477f365aeb2ac136caed7",
+  "tuned-encoder.onnx": "b5c8172ba3558f00360b4046506ccd1bc9d91d4fe04eca227f8ccdf70360353a"
+}

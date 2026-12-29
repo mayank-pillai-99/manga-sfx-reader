@@ -1,8 +1,9 @@
-"""Run both chains on the sample pages and save the results the web app shows before any model is loaded.
+"""Run every model on the sample pages and save what the web app shows before any model is loaded.
 
-    python web/export/samples.py          # needs baseline/serve.py running
+    python web/export/samples.py          # needs web/export/export.py first, and baseline/serve.py running
 
-`mine` is the Python version of what the browser runs: the larger detector, the fine-tuned reader and the linking rules.
+`found` is what the browser computes on an upload: every region the detector scores above FLOOR, read by manga-ocr
+fine-tuned here and as released. The app applies the confidence threshold and the linking rules itself.
 """
 
 import json
@@ -16,12 +17,12 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "reader"), str(ROOT / "detector"), str(ROOT / "linker")]
 from dbnet import MEAN, STD, DBNet, device, regions  # noqa: E402
-from model import DATA, Vocabulary, build, crop, read  # noqa: E402
-from rules import candidates, link  # noqa: E402
-from sfxread.coo import Page, Region  # noqa: E402
+from export import OUT, read_onnx, session  # noqa: E402
+from model import DATA, Vocabulary, crop  # noqa: E402
 
 SAMPLES = ROOT / "web" / "public" / "samples"
 HEIGHT = 1170  # of a Manga109 page
+FLOOR = 0.3  # the lowest confidence the app's slider offers
 
 
 class Chain:
@@ -32,12 +33,11 @@ class Chain:
         self.net = DBNet(pretrained=False, depth=34)
         self.net.load_state_dict(torch.load(DATA / "detector" / "medium" / "best.pt", map_location="cpu", weights_only=True))
         self.net.to(self.device).eval()
-        self.reader = build(DATA / "reader" / "best.pt").to(self.device).eval()
-        words = json.loads((ROOT / "web" / "app" / "words.json").read_text())
-        self.rules, self.counts = words["rules"], words["counts"]
+        self.settings["min_score"] = FLOOR
+        self.readers = {n: [session(OUT / f"{n}-{part}.onnx") for part in ("encoder", "decoder")] for n in ("tuned", "released")}
 
     @torch.no_grad()
-    def __call__(self, data):
+    def detect(self, data):
         original = cv2.cvtColor(cv2.imdecode(data, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
         h, w = original.shape[:2]
         width = max(round(w * HEIGHT / h), 32)
@@ -48,17 +48,14 @@ class Chain:
         padded = torch.zeros(-(-bh // 32) * 32, -(-bw // 32) * 32, 3)
         padded[:bh, :bw] = x
         prob = self.net(padded.permute(2, 0, 1)[None].to(self.device)).sigmoid()[0, 0, :bh, :bw].cpu().numpy()
-        polygons = [p for p, _ in regions(prob, (width, HEIGHT), **self.settings)]
-        texts = read(self.reader, self.vocab, [crop(page, p) for p in polygons]) if polygons else []
-        found = [Region(str(i), [tuple(q) for q in p], t) for i, (p, t) in enumerate(zip(polygons, texts))]
-        links = link(candidates(Page("", width, HEIGHT, found, [])), Counts(self.counts), **self.rules)
-        return {"regions": [{"id": r.id, "polygon": [[round(x * w / width, 1), round(y * h / HEIGHT, 1)] for x, y in r.polygon], "text": r.text}
-                            for r in found], "links": [list(x) for x in links]}
+        return (w, h), page, width, regions(prob, (width, HEIGHT), **self.settings)
 
-
-class Counts(dict):
-    def __missing__(self, _):
-        return 0
+    def __call__(self, data):
+        (w, h), page, width, found = self.detect(data)
+        crops = [crop(page, p) for p, _ in found]
+        readings = {n: read_onnx(*reader, self.vocab, crops) if crops else [] for n, reader in self.readers.items()}
+        return [{"id": str(i), "polygon": [[round(x * w / width, 1), round(y * h / HEIGHT, 1)] for x, y in p], "score": round(s, 3),
+                 "readings": {n: {"text": r[i][0], "sure": r[i][1]} for n, r in readings.items()}} for i, (p, s) in enumerate(found)]
 
 
 def main():
@@ -68,10 +65,11 @@ def main():
         data = (SAMPLES / name).read_bytes()
         with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765", data=data)) as reply:
             baseline = json.loads(reply.read())
-        mine = chain(np.frombuffer(data, np.uint8))
-        (SAMPLES / f"{Path(name).stem}.json").write_text(json.dumps({"baseline": baseline, "mine": mine}, ensure_ascii=False))
-        for who, result in (("baseline", baseline), ("mine", mine)):
-            print(name, who, [r["text"] for r in result["regions"]], result["links"])
+        found = chain(np.frombuffer(data, np.uint8))
+        (SAMPLES / f"{Path(name).stem}.json").write_text(json.dumps({"baseline": baseline, "found": found}, ensure_ascii=False))
+        print(name, "baseline", [(r["text"], r["score"]) for r in baseline["regions"]], baseline["links"])
+        for r in found:
+            print("  ", r["score"], r["readings"]["tuned"], r["readings"]["released"])
 
 
 if __name__ == "__main__":

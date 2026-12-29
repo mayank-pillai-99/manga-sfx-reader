@@ -1,0 +1,36 @@
+{
+  "mine": {
+    "where": "PyTorch, all stages on Apple graphics (MPS)",
+    "pages": 12,
+    "regions": 73,
+    "detect_s": 0.147,
+    "read_s": 0.224,
+    "link_s": 0.0,
+    "total_s": 0.37,
+    "fastest_page_s": 0.356,
+    "slowest_page_s": 0.395
+  },
+  "baseline": {
+    "where": "PyTorch, detector on the processor, reader and linker on Apple graphics (MPS)",
+    "pages": 12,
+    "regions": 74,
+    "detect_s": 0.965,
+    "read_s": 0.199,
+    "link_s": 0.676,
+    "total_s": 1.842,
+    "fastest_page_s": 1.779,
+    "slowest_page_s": 2.049
+  },
+  "browser": {
+    "where": "Chrome 156, detector on WebGPU, reader on 4 processor threads, 8-bit weights",
+    "pages": 12,
+    "regions": 74,
+    "regions_read": 92,
+    "detect_s": 0.692,
+    "read_s": 1.533,
+    "link_s": 0.005,
+    "total_s": 2.229,
+    "fastest_page_s": 1.39,
+    "slowest_page_s": 4.554
+  }
+}

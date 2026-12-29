@@ -1,0 +1,154 @@
+{
+  "stages": {
+    "Authors' models": {
+      "lost": {
+        "detection": 1668,
+        "recognition": 1189,
+        "link": 54
+      },
+      "right": 3665,
+      "words": 6576,
+      "end_to_end": 60.052433229559234
+    },
+    "Authors' detector and linker, my reader": {
+      "lost": {
+        "detection": 1668,
+        "recognition": 924,
+        "link": 39
+      },
+      "right": 3945,
+      "words": 6576,
+      "end_to_end": 64.53459839685915
+    },
+    "All mine": {
+      "lost": {
+        "detection": 2164,
+        "recognition": 913,
+        "link": 47
+      },
+      "right": 3452,
+      "words": 6576,
+      "end_to_end": 58.15363881401616
+    }
+  },
+  "detection_by_size": [
+    {
+      "from": 0,
+      "to": 30,
+      "regions": 1295,
+      "DBNet++": 586,
+      "mine": 435
+    },
+    {
+      "from": 30,
+      "to": 60,
+      "regions": 2493,
+      "DBNet++": 1925,
+      "mine": 1779
+    },
+    {
+      "from": 60,
+      "to": 100,
+      "regions": 1426,
+      "DBNet++": 1244,
+      "mine": 1134
+    },
+    {
+      "from": 100,
+      "to": 200,
+      "regions": 1306,
+      "DBNet++": 1120,
+      "mine": 1049
+    },
+    {
+      "from": 200,
+      "to": null,
+      "regions": 245,
+      "DBNet++": 184,
+      "mine": 164
+    }
+  ],
+  "reading": {
+    "wrong": 1117,
+    "kinds": {
+      "one character swapped": 420,
+      "several mistakes": 400,
+      "only characters missing": 201,
+      "only characters added": 96
+    },
+    "swaps": [
+      [
+        ".",
+        "・",
+        64
+      ],
+      [
+        "ァ",
+        "ア",
+        32
+      ],
+      [
+        "ツ",
+        "ッ",
+        24
+      ],
+      [
+        "~",
+        "ー",
+        19
+      ],
+      [
+        "バ",
+        "パ",
+        17
+      ],
+      [
+        "ォ",
+        "オ",
+        16
+      ],
+      [
+        "パ",
+        "バ",
+        16
+      ],
+      [
+        "カ",
+        "ガ",
+        15
+      ]
+    ],
+    "by_length": [
+      {
+        "characters": 1,
+        "right": 267,
+        "regions": 311
+      },
+      {
+        "characters": 2,
+        "right": 2813,
+        "regions": 3063
+      },
+      {
+        "characters": 3,
+        "right": 1548,
+        "regions": 1801
+      },
+      {
+        "characters": 4,
+        "right": 566,
+        "regions": 825
+      },
+      {
+        "characters": 5,
+        "right": 236,
+        "regions": 369
+      },
+      {
+        "characters": "6 or more",
+        "right": 218,
+        "regions": 396
+      }
+    ]
+  }
+}

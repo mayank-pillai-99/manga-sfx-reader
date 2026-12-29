@@ -6,7 +6,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-runtime.mjs",
     "build": "next build",
-    "start": "next start"
+    "start": "node scripts/serve.mjs"
   },
   "dependencies": {
     "@techstark/opencv-js": "^4.5.2",

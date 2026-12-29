@@ -1,0 +1,456 @@
+{
+ "words": 6576,
+ "pages": 949,
+ "links": 177,
+ "regions": 6765,
+ "finding": {
+  "reader_alone": {
+   "from": 80.16569200779728,
+   "to": 85.1364522417154,
+   "points": 4.970760233918128,
+   "95%": [
+    3.644025780862677,
+    6.192549588776018
+   ]
+  },
+  "reader_end_to_end": {
+   "from": 62.418478260869556,
+   "to": 66.03338309132855,
+   "points": 3.6149048304589897,
+   "95%": [
+    2.3394944217723364,
+    4.826063019119559
+   ]
+  },
+  "linker_end_to_end": {
+   "points": 0.5007249337861026,
+   "95%": [
+    0.20758201813521282,
+    0.8283303906789428
+   ]
+  }
+ },
+ "stages": [
+  {
+   "stage": "Detection",
+   "metric": "Hmean",
+   "authors": {
+    "value": 80.64079062724157,
+    "95%": [
+     79.0715909981965,
+     81.9632881085395
+    ]
+   },
+   "mine": {
+    "value": 75.25160864543804,
+    "95%": [
+     73.61190612478534,
+     76.73376252954121
+    ]
+   },
+   "gain": {
+    "value": -5.389181981803532,
+    "95%": [
+     -6.307658406141485,
+     -4.417643788901287
+    ]
+   }
+  },
+  {
+   "stage": "Reading",
+   "metric": "accuracy on true regions",
+   "authors": {
+    "value": 77.98965262379896,
+    "95%": [
+     76.50843580211611,
+     79.46118192352259
+    ]
+   },
+   "mine": {
+    "value": 83.48854397634885,
+    "95%": [
+     82.12745567800673,
+     84.78199320498301
+    ]
+   },
+   "gain": {
+    "value": 5.49889135254989,
+    "95%": [
+     4.5317220543806656,
+     6.451157538114074
+    ]
+   }
+  },
+  {
+   "stage": "Linking",
+   "metric": "Hmean on true regions and texts",
+   "authors": {
+    "value": 70.73170731707317,
+    "95%": [
+     64.49704142011835,
+     77.18120805369126
+    ]
+   },
+   "mine": {
+    "value": 48.00000000000001,
+    "95%": [
+     41.33738601823708,
+     54.95049504950495
+    ]
+   },
+   "gain": {
+    "value": -22.731707317073166,
+    "95%": [
+     -30.856146888241128,
+     -15.396825396825392
+    ]
+   }
+  }
+ ],
+ "chains": [
+  {
+   "name": "Baseline",
+   "detector": "authors'",
+   "reader": "authors'",
+   "linker": "authors'",
+   "detection": 80.64079062724157,
+   "reading": 75.88456216643606,
+   "end_to_end": 60.052433229559234,
+   "95%": [
+    58.12345257406301,
+    61.938498643352425
+   ],
+   "right": 3665,
+   "gain": null
+  },
+  {
+   "name": "With my reader",
+   "detector": "authors'",
+   "reader": "mine",
+   "linker": "authors'",
+   "detection": 80.64079062724157,
+   "reading": 81.1227515319233,
+   "end_to_end": 64.53459839685915,
+   "95%": [
+    62.635305607552695,
+    66.2267263728494
+   ],
+   "right": 3945,
+   "gain": {
+    "gain": 4.482165167299918,
+    "95%": [
+     3.6298416160138203,
+     5.398581348932623
+    ]
+   }
+  },
+  {
+   "name": "With my detector and reader",
+   "detector": "mine",
+   "reader": "mine",
+   "linker": "authors'",
+   "detection": 75.25160864543804,
+   "reading": 79.25893444420083,
+   "end_to_end": 58.5634423174657,
+   "95%": [
+    56.701800979334394,
+    60.28755577590481
+   ],
+   "right": 3457,
+   "gain": {
+    "gain": -1.4889909120935343,
+    "95%": [
+     -2.6771627003399985,
+     -0.16027846353239994
+    ]
+   }
+  },
+  {
+   "name": "All mine",
+   "detector": "mine",
+   "reader": "mine",
+   "linker": "my rules",
+   "detection": 75.25160864543804,
+   "reading": 79.25893444420083,
+   "end_to_end": 58.15363881401616,
+   "95%": [
+    56.309870887130366,
+    59.887286590419365
+   ],
+   "right": 3452,
+   "gain": {
+    "gain": -1.8987944155430725,
+    "95%": [
+     -3.0899341206553217,
+     -0.5886156301828152
+    ]
+   }
+  }
+ ],
+ "slopes": {
+  "detection": {
+   "value": 0.6693416623386349,
+   "95%": [
+    0.6243243974755837,
+    0.7117033786479972
+   ]
+  },
+  "reading": {
+   "value": 0.7641867380779247,
+   "95%": [
+    0.7441157747589864,
+    0.7828562378032436
+   ]
+  },
+  "linking": {
+   "value": 0.022581432214713155,
+   "95%": [
+    0.012004009641876506,
+    0.03391895675636107
+   ]
+  }
+ },
+ "released": 30.849963045084998,
+ "errors": {
+  "stages": {
+   "Authors' models": {
+    "lost": {
+     "detection": 1668,
+     "recognition": 1189,
+     "link": 54
+    },
+    "right": 3665,
+    "words": 6576,
+    "end_to_end": 60.052433229559234
+   },
+   "Authors' detector and linker, my reader": {
+    "lost": {
+     "detection": 1668,
+     "recognition": 924,
+     "link": 39
+    },
+    "right": 3945,
+    "words": 6576,
+    "end_to_end": 64.53459839685915
+   },
+   "All mine": {
+    "lost": {
+     "detection": 2164,
+     "recognition": 913,
+     "link": 47
+    },
+    "right": 3452,
+    "words": 6576,
+    "end_to_end": 58.15363881401616
+   }
+  },
+  "detection_by_size": [
+   {
+    "from": 0,
+    "to": 30,
+    "regions": 1295,
+    "DBNet++": 586,
+    "mine": 435
+   },
+   {
+    "from": 30,
+    "to": 60,
+    "regions": 2493,
+    "DBNet++": 1925,
+    "mine": 1779
+   },
+   {
+    "from": 60,
+    "to": 100,
+    "regions": 1426,
+    "DBNet++": 1244,
+    "mine": 1134
+   },
+   {
+    "from": 100,
+    "to": 200,
+    "regions": 1306,
+    "DBNet++": 1120,
+    "mine": 1049
+   },
+   {
+    "from": 200,
+    "to": null,
+    "regions": 245,
+    "DBNet++": 184,
+    "mine": 164
+   }
+  ],
+  "reading": {
+   "wrong": 1117,
+   "kinds": {
+    "one character swapped": 420,
+    "several mistakes": 400,
+    "only characters missing": 201,
+    "only characters added": 96
+   },
+   "swaps": [
+    [
+     ".",
+     "・",
+     64
+    ],
+    [
+     "ァ",
+     "ア",
+     32
+    ],
+    [
+     "ツ",
+     "ッ",
+     24
+    ],
+    [
+     "~",
+     "ー",
+     19
+    ],
+    [
+     "バ",
+     "パ",
+     17
+    ],
+    [
+     "ォ",
+     "オ",
+     16
+    ],
+    [
+     "パ",
+     "バ",
+     16
+    ],
+    [
+     "カ",
+     "ガ",
+     15
+    ]
+   ],
+   "by_length": [
+    {
+     "characters": 1,
+     "right": 267,
+     "regions": 311
+    },
+    {
+     "characters": 2,
+     "right": 2813,
+     "regions": 3063
+    },
+    {
+     "characters": 3,
+     "right": 1548,
+     "regions": 1801
+    },
+    {
+     "characters": 4,
+     "right": 566,
+     "regions": 825
+    },
+    {
+     "characters": 5,
+     "right": 236,
+     "regions": 369
+    },
+    {
+     "characters": "6 or more",
+     "right": 218,
+     "regions": 396
+    }
+   ]
+  }
+ },
+ "dropped": {
+  "published": {
+   "P": 85.14093709165577,
+   "R": 67.42054693274206,
+   "H": 75.25160864543804,
+   "correct": 4561,
+   "predicted": 5357,
+   "truth": 6765
+  },
+  "fixed": {
+   "P": 85.09409353456307,
+   "R": 67.50923872875092,
+   "H": 75.2884932410155,
+   "correct": 4567,
+   "predicted": 5367,
+   "truth": 6765
+  },
+  "dropped": 10,
+  "dropped_correct": 6
+ },
+ "unfamiliar": {
+  "drawn": [
+   "ド",
+   "ンッ",
+   "ザー",
+   "ガタッ",
+   "ピカッ"
+  ],
+  "readings": {
+   "manga-ocr, fine-tuned here": [
+    "ド",
+    "ンッ",
+    "ザー",
+    "ガタッ",
+    "ピカッ"
+   ],
+   "manga-ocr as released": [
+    "いい",
+    "ンンッ",
+    "ザー",
+    "ガタッ",
+    "ピカッ"
+   ],
+   "Authors' reader": [
+    "ド",
+    "ンッ",
+    "ザー",
+    "ガタッ",
+    "ピカッ"
+   ]
+  }
+ },
+ "latency": {
+  "mine": {
+   "where": "PyTorch, all stages on Apple graphics (MPS)",
+   "pages": 12,
+   "regions": 73,
+   "detect_s": 0.147,
+   "read_s": 0.224,
+   "link_s": 0.0,
+   "total_s": 0.37,
+   "fastest_page_s": 0.356,
+   "slowest_page_s": 0.395
+  },
+  "baseline": {
+   "where": "PyTorch, detector on the processor, reader and linker on Apple graphics (MPS)",
+   "pages": 12,
+   "regions": 74,
+   "detect_s": 0.965,
+   "read_s": 0.199,
+   "link_s": 0.676,
+   "total_s": 1.842,
+   "fastest_page_s": 1.779,
+   "slowest_page_s": 2.049
+  },
+  "browser": {
+   "where": "Chrome 156, detector on WebGPU, reader on 4 processor threads, 8-bit weights",
+   "pages": 12,
+   "regions": 74,
+   "regions_read": 92,
+   "detect_s": 0.692,
+   "read_s": 1.533,
+   "link_s": 0.005,
+   "total_s": 2.229,
+   "fastest_page_s": 1.39,
+   "slowest_page_s": 4.554
+  }
+ }
+}

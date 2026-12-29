@@ -1,9 +1,9 @@
-"""Serve the baseline chain to the web app: DBNet++, then the authors' reader and linker.
+"""Serve the baseline chain to web/export/samples.py: DBNet++, then the authors' reader and linker.
 
     data/baseline/.venv/bin/python baseline/serve.py            # http://127.0.0.1:8765, this machine only
     data/baseline/.venv/bin/python baseline/serve.py page.jpg   # print one page's result instead
 
-POST an image and get {"regions": [{id, polygon, text}], "links": [[id, ...]]}, the format sfxread-eval scores.
+POST an image and get {"regions": [{id, polygon, text, score}], "links": [[id, ...]]}, the format sfxread-eval scores.
 
 Pages are resized to the height of Manga109's (1170 pixels) first. DBNet++ then sees them at the scale chosen on
 validation, where a short side of 1152 was the height of a two-page spread.
@@ -37,6 +37,7 @@ class Chain:
         self.lock = threading.Lock()
 
     def __call__(self, data):
+        times = [time.perf_counter()]
         original = Image.open(io.BytesIO(data)).convert("RGB")
         width = max(round(original.width * HEIGHT / original.height), 32)
         page = original.resize((width, HEIGHT), Image.LANCZOS if original.height > HEIGHT else Image.BICUBIC)
@@ -48,11 +49,13 @@ class Chain:
             best = sorted(range(len(found)), key=lambda i: -found[i][1])[:self.linker.MAX]  # the linker's limit
             found = [found[i] for i in sorted(best)]
             polygons = [p for p, _ in found]
+            times.append(time.perf_counter())
             texts, links = [], []
             if polygons:
                 crops = [self.reader.crop(rgb[:, :, ::-1], p) for p in polygons]
                 for i in range(0, len(crops), 16):
                     texts += self.reader.read(crops[i:i + 16])
+                times.append(time.perf_counter())
                 boxes = [[min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)] for p in polygons]
                 png = io.BytesIO()
                 page.save(png, "PNG")
@@ -65,9 +68,11 @@ class Chain:
             if len(link) > 1 and len(set(link)) == len(link) and all(0 <= i < len(texts) for i in link) and not used & set(link):
                 used |= set(link)
                 kept.append([str(i) for i in link])
+        times += [time.perf_counter()] * (4 - len(times))
+        self.times = [b - a for a, b in zip(times, times[1:])]  # detect, read, link
         scale = (original.width / width, original.height / HEIGHT)
-        return {"regions": [{"id": str(i), "polygon": [[round(x * scale[0], 1), round(y * scale[1], 1)] for x, y in p], "text": t}
-                            for i, (p, t) in enumerate(zip(polygons, texts))], "links": kept}
+        return {"regions": [{"id": str(i), "polygon": [[round(x * scale[0], 1), round(y * scale[1], 1)] for x, y in p], "text": t, "score": round(float(s), 3)}
+                            for i, ((p, s), t) in enumerate(zip(found, texts))], "links": kept}
 
 
 def serve(chain):

@@ -1,6 +1,8 @@
 import Clipper, { type Path } from "clipper-lib";
 
-export type Point = [number, number];
+import type { Point } from "./predictions";
+
+export type { Point };
 
 const toPath = (points: Point[], scale = 1): Path => points.map(([x, y]) => ({ X: Math.round(x * scale), Y: Math.round(y * scale) }));
 
@@ -58,6 +60,11 @@ function intersection(a: Point[], b: Point[]) {
 export function iou(a: Point[], b: Point[]) {
   const shared = intersection(a, b);
   return shared / (area(a) + area(b) - shared || 1);
+}
+
+/** How much of the smaller region the other one covers, from 0 to 1. */
+export function covered(a: Point[], b: Point[]) {
+  return intersection(a, b) / (Math.min(area(a), area(b)) || 1);
 }
 
 function toSegment([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) {

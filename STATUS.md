@@ -1,6 +1,6 @@
 # Status
 
-Phase 6, web app: done. Waiting for a go-ahead before Phase 7.
+Phase 7, results and write-up: built and measured. Publishing the site is waiting on two things, listed under [Decisions needed](#decisions-needed).
 
 **The thesis:** stage score and stage importance are different things, and importance depends on how often the stage fires. The lowest-scoring stage, linking, is nearly irrelevant, because only 177 links exist among 6,576 words.
 
@@ -141,6 +141,12 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 
 ## Changes to the plan
 
+2026-12-29:
+
+- **The site is static.** The local baseline server is only used to make the saved results for the two sample pages. Corrections now stay in the visitor's browser instead of a file.
+- **The unfamiliar page does not show that fine-tuning cost robustness.** The proposed wording was that my reader got 0 of 4 words against the baseline's 2. The 0 is my whole chain. Given the true regions, my reader gets 5 of 5 pieces right, the authors' 5 of 5, and manga-ocr as released 3 of 5. The detector lost the words. From `scripts/unfamiliar.py`, saved in `results/unfamiliar.json`.
+- **Latency is measured,** one system at a time on 12 free pages: 0.37 s per page for my chain in Python, 2.23 s in the browser, 1.84 s for the baseline with its detector on the processor. From `scripts/latency.py` and the site itself, saved in `results/latency.json`.
+
 2026-12-28:
 
 - **The README leads with the clean number.** The first line says 3.6 points end to end, not "about 5": 4.97 is the reader's gain in accuracy on its own, and 3.61 is what reaches the end of the chain, both on the four volumes manga-ocr never saw.
@@ -170,6 +176,7 @@ Limited to four hours, and used 3.9. ResNet-34 instead of ResNet-18 (21.6M param
 - Phase 4: a larger detector, manga-ocr fine-tuned on the COO text, both readers chained behind the detectors, and the sensitivity table.
 - Phase 5: a rule-based linker, compared with the authors' trained one and with perfect linking, and a check of what manga-ocr had seen before.
 - Phase 6: a Next.js app with upload, a baseline or mine toggle that colours the differences, and an edit box per region that logs corrections. My models run in the browser as ONNX. The baseline runs on a local server, for licence and size reasons given in the README. Two sample pages, neither from Manga109.
+- Phase 7: a results page filled in by `scripts/make_results.py`, the error analysis, latency, and a static site with a trace of each word, live thresholds, and manga-ocr before and after fine-tuning on the visitor's own page.
 - Access: full Manga109 (2026 release) approved and downloaded on 2026-12-26. The zip's SHA-256 matches Hugging Face. It is not in git.
 
 ## Numbers
@@ -288,4 +295,5 @@ Nothing. One known bug is left in: the detector drops a region when growing its 
 
 ## Decisions needed
 
-- **Whether to put the app online.** The two sample pages with their saved results can be deployed now. Live models cannot until Manga109's maintainers (support_comic@hal.t.u-tokyo.ac.jp) agree to weights trained on their images being published. Going public also starts a one-month limit for emailing info@densho810.com about the *Black Jack* page.
+- **Whether the trained weights may be published.** The site needs my detector and fine-tuned reader in public. Manga109-s's terms allow publishing trained models if the dataset is named. The terms of the full Manga109, which I trained on, do not mention models. It has 22 volumes that Manga109-s does not.
+- **A Vercel login,** which only the account's owner can do.

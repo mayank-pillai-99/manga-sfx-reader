@@ -1,5 +1,14 @@
-// One page of the JSON that `python -m sfxread.evaluate` scores.
-export type Region = { id: string; polygon: [number, number][]; text: string };
+export type Point = [number, number];
+
+/** What a reader said, and how sure it was of each character where that is known. */
+export type Reading = { text: string; sure?: number[] };
+export type ReaderName = "tuned" | "released";
+
+/** A region the detector scored, before the confidence threshold, with each reader's answer. */
+export type Found = { id: string; polygon: Point[]; score: number; readings: Partial<Record<ReaderName, Reading>> };
+
+/** One region as a chain ends up with it. */
+export type Region = { id: string; polygon: Point[]; text: string; score: number; sure?: number[] };
 export type PagePrediction = { regions: Region[]; links: string[][] };
 export type Word = { key: string; regions: Region[]; text: string };
 
@@ -14,8 +23,7 @@ export function toWords({ regions, links }: PagePrediction): Word[] {
   });
 }
 
-export function centre({ polygon }: Region): [number, number] {
-  const xs = polygon.map((p) => p[0]);
-  const ys = polygon.map((p) => p[1]);
+export function centre({ polygon }: { polygon: Point[] }): Point {
+  const xs = polygon.map((p) => p[0]), ys = polygon.map((p) => p[1]);
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
 }

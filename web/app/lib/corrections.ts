@@ -1,13 +1,25 @@
-import type { Point } from "./geometry";
+import type { Point } from "./predictions";
 
-export type Correction = { time: string; page: string; model: "baseline" | "mine"; region: string; polygon: Point[]; read: string; corrected: string };
+export type Correction = { time: string; page: string; reader: string; region: string; polygon: Point[]; read: string; corrected: string };
 
-const text = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
+// The site has no server, so the log stays in the visitor's own browser.
+const KEY = "corrections";
 
-export function isCorrection(v: unknown): v is Correction {
-  const c = v as Correction;
-  return !!c && typeof c === "object" && text(c.time, 40) && text(c.page, 300) && (c.model === "baseline" || c.model === "mine")
-    && text(c.region, 40) && text(c.read, 200) && text(c.corrected, 200) && Object.keys(c).length === 7
-    && Array.isArray(c.polygon) && c.polygon.length <= 2000
-    && c.polygon.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
+export function loadLog(): Correction[] {
+  try {
+    const log: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(log) ? log : [];
+  } catch {
+    return [];
+  }
+}
+
+/** False when the browser refuses to store it, as in some private windows. */
+export function saveLog(log: Correction[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(log));
+    return true;
+  } catch {
+    return false;
+  }
 }

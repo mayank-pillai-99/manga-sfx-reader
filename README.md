@@ -1,11 +1,13 @@
 In a three-stage manga SFX pipeline, a fine-tuned reader adds 3.6 points end to end on volumes its base model never saw, while a linker that is 23 points better on its own adds 0.5, because only 177 links exist among 6,576 words.
 
-Everything else here is evidence for that sentence. Stage score and stage importance are different things, and importance depends on how often the stage fires.
+**Demo:** not online yet. [Run it on your own machine](#the-web-app).
+
+Everything else here is evidence for that first sentence. Stage score and stage importance are different things, and importance depends on how often the stage fires.
 
 | Change | Better alone by | Better end to end by |
 |---|---|---|
 | **Reader:** manga-ocr fine-tuned here, against the authors' reader, on the 4 test volumes manga-ocr never saw | 4.97 points of accuracy [3.64, 6.19], 80.17 to 85.14 | **3.61** [2.34, 4.83] |
-| **Linker:** the authors' trained linker, against simple rules, on all 10 test volumes, end to end behind my reader | 22.7 points of link Hmean, 48.00 to 70.73 | **0.50** [0.21, 0.83] |
+| **Linker:** the authors' trained linker, against simple rules, on all 10 test volumes, end to end behind my reader | 22.7 points of link Hmean [15.4, 30.9], 48.00 to 70.73 | **0.50** [0.21, 0.83] |
 
 **Why "never saw" matters.** manga-ocr was pretrained on manga that includes six of the ten test volumes, so a gain measured on all ten could be partly memory. On the four it never saw, the gain holds. On all ten it is larger, 4.48 end to end, so I lead with the clean number. [The full check](#had-the-reader-seen-the-test-volumes).
 
@@ -155,52 +157,62 @@ $P reader/predict.py --split val --regions medium
 .venv/bin/python scripts/score_linkers.py
 ```
 
+## The error analysis in short
+
+- **Most lost words were never found.** Of the baseline's 2,911 wrong words, 1,668 were lost at detection, 1,189 misread and 54 joined wrongly. With all my models it is 2,164, 913 and 47.
+- **My detector misses small lettering.** Under 30 pixels it finds 34% of regions, against DBNet++'s 45%.
+- **It also drops 10 regions by accident** on the test pages, 6 of them correct. Growing a region's outline sometimes leaves a stray sliver, and my code then throws both pieces away. Fixing it would move detection from 75.25 to 75.29. The browser version kept one such region and gave the bug away. I left it in, so every number here comes from the same detector.
+- **On an unfamiliar page, the detector fails and the reader does not.** All my models together read 0 of the 4 words on a page drawn in a style from no training data. The baseline reads 2. Given the true regions, though, my reader gets 5 of 5 pieces right, the authors' reader 5 of 5, and manga-ocr before fine-tuning 3 of 5. My detector had scored two of the words just under its threshold. One page is too few to measure robustness, but it gives no sign that fine-tuning cost the reader any.
+
+| Time per page, median of 12 free pages | Detect | Read | Join | Whole page |
+|---|---|---|---|---|
+| My chain, Python | 0.15 s | 0.22 s | under 0.01 s | **0.37 s** (0.36 to 0.40) |
+| My chain, in the browser | 0.69 s | 1.53 s | under 0.01 s | **2.23 s** (1.39 to 4.55) |
+| Baseline, Python | 0.96 s | 0.20 s | 0.68 s | **1.84 s** (1.78 to 2.05) |
+
+M3 Pro MacBook on battery, one system at a time, after a warm-up. The browser also reads the regions below the confidence threshold, 92 instead of 74, so that the slider can work. It is not a fair race: the authors' detector had to run on the processor, because the library version their code needs can't run it on Apple's graphics chip.
+
 ## The web app
 
-Upload a manga page and see its sound effects outlined, read and joined. A toggle switches between the baseline and my models and colours where they differ. Every reading has an edit box; each correction is added to `data/corrections.jsonl` with the time, page, model, region, old reading and new one.
+A static site: every model runs in the visitor's browser, and an uploaded page never leaves it.
+
+- **Trace.** Click a word to see the region the detector found and its score, what the reader was given and how sure it was of each character, and why the pieces were joined or left apart.
+- **Sliders.** Detection confidence and overlap, with the region and word counts changing as they move. The joining rules rerun each time.
+- **Before and after fine-tuning.** An upload is read twice, by manga-ocr as released and by the fine-tuned reader, on the same regions.
+- **The authors' models** appear on the two sample pages only, as results computed beforehand. They can't be shipped: DBNet++'s repository has no licence, the MTSv3 code is non-commercial, and the linker needs a 2.4 GB word-vector file.
+- **Corrections** are kept in the visitor's browser and can be downloaded.
+
+The readers are stored with 8-bit weights, 119 MB each instead of 460. On 371 validation regions the fine-tuned one is right 321 times before and after, and the released one 122 and 123. On 12 more pages of the sample volume the browser found the same 73 regions as the Python code and read all 73 the same, plus one region that Python drops through the bug above.
 
 ```bash
 uv pip install --python $P onnx==1.24.0 onnxruntime==1.32.0 onnxscript==0.7.2
-$P web/export/export.py                                    # my models, for the browser
-data/baseline/.venv/bin/python baseline/serve.py           # the baseline; leave it running
+$P web/export/export.py                       # the models, for the browser
 npm --prefix web install
-npm --prefix web run build && npm --prefix web run start   # http://localhost:3000
+npm --prefix web run build && npm --prefix web start   # http://localhost:3000
 ```
 
-The two sample pages come with saved results, so they work without either set of models.
+To remake the saved results and the numbers on the results page:
 
-- **My models run in the browser.** The detector uses the GPU through WebGPU when there is one, and the reader uses the processor. The reader's weights are stored in 8 bits, 119 MB instead of 460. That changed 8 of 371 validation readings and left the number right the same, 321. On 12 more pages of the sample volume the browser found the same 73 regions as the Python code and read all 73 the same; it also found one that Python dropped, [explained below](#a-bug-the-browser-found). The linking rules make the same 168 links in both on all 1,839 validation and test pages.
-- **The baseline runs on a server, and has to.** The DBNet++ repository has no licence and the MTSv3 code is non-commercial, so I can't pass on converted copies of either. The authors' linker also needs a 2.4 GB word-vector file, too large to send to a browser.
-- **The app is not deployed.** My weights were trained on Manga109, so its maintainers must be asked before the weights are published. Until then each user exports their own.
-- Every page is resized to the height of a Manga109 page first, because both detectors learned letter sizes at that scale.
+```bash
+data/baseline/.venv/bin/python baseline/serve.py &     # the authors' chain, on this machine only
+$P web/export/samples.py                               # the two sample pages
+.venv/bin/python scripts/error_analysis.py
+$P detector/dropped.py medium
+$P scripts/unfamiliar.py && data/baseline/.venv/bin/python scripts/unfamiliar.py --authors
+$P scripts/latency.py mine PAGES && data/baseline/.venv/bin/python scripts/latency.py baseline PAGES
+.venv/bin/python scripts/make_results.py               # collects everything into web/app/results/data.json
+```
 
 ### The sample pages
 
-| | Manga page | Unfamiliar lettering |
+| | Unfamiliar lettering | Manga page |
 |---|---|---|
-| What | 『ブラックジャックによろしく』 佐藤秀峰, *Give My Regards to Black Jack*, SHUHO SATO, volume 1, page 39 of the PDF, unchanged | Four katakana sound effects drawn for this repo |
-| Source | [densho810.com/free](https://densho810.com/free/), the publisher's own page, file `001bj.zip` | `web/export/draw_sample.py` |
-| Licence | The publisher's terms of use on that page, last revised 2017-08-31: free to copy, publish and adapt, commercially or not, if the title and author are shown | Made for this project, so no one else's rights are involved |
-| Retrieved | 2026-12-28 | Made 2026-12-28 |
+| What | Four katakana sound effects drawn for this project | 『ブラックジャックによろしく』 佐藤秀峰, *Give My Regards to Black Jack*, SHUHO SATO, volume 1, page 39 of the PDF, unchanged |
+| Source | `web/export/draw_sample.py` | [densho810.com/free](https://densho810.com/free/), the publisher's own page, file `001bj.zip` |
+| Licence | Made for this project, so no one else's rights are involved | The publisher's terms of use on that page, last revised 2017-08-31: free to copy, publish and adapt, commercially or not, if the title and author are shown |
+| Retrieved | Made 2026-12-28 | 2026-12-28 |
 
-The publisher also asks for an email to info@densho810.com within a month of publishing something that uses the work.
-
-The second page is an honest out-of-distribution test. It is drawn by code, stroke by stroke, with no font. It is not pen on paper. **My models fail on it:**
-
-| Drawn | Baseline | Mine |
-|---|---|---|
-| ドンッ, in two pieces far apart | finds only ド | not found |
-| ザー | **ザー** | not found |
-| ガタッ | **ガタッ** | not found |
-| ピカッ, white on black | not found | ピカ, missing the ッ |
-
-The baseline reads two of four and mine none. The misses are the detector's, the same weakness as on the test set. It is one page, so it shows a failure and does not measure a rate.
-
-### A bug the browser found
-
-My detector grows each region's outline before returning it, and throws the region away if the result comes back in more than one piece. Sometimes the second piece is only a stray sliver, and a good region is lost. The browser's geometry library rounds differently, kept one such region, and gave the bug away.
-
-On the 949 test pages it loses 10 regions, 6 of them correct. Fixing it would move detection from 75.25 to 75.29. I have left it in, so every number here still comes from the same detector.
+The first page is drawn by code, stroke by stroke, with no font. It is not pen on paper. Neither page is from Manga109, and no Manga109 image is in this repository or on the site.
 
 ## How scoring works
 
