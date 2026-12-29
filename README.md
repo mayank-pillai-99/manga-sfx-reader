@@ -1,6 +1,6 @@
 In a three-stage manga SFX pipeline, a fine-tuned reader adds 3.6 points end to end on volumes its base model never saw, while a linker that is 23 points better on its own adds 0.5, because only 177 links exist among 6,576 words.
 
-**Demo:** not online yet. [Run it on your own machine](#the-web-app).
+**Demo:** [manga-sfx-reader.vercel.app](https://manga-sfx-reader.vercel.app), with two sample pages. [Results](https://manga-sfx-reader.vercel.app/results/).
 
 Everything else here is evidence for that first sentence. Stage score and stage importance are different things, and importance depends on how often the stage fires.
 

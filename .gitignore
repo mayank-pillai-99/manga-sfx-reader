@@ -29,3 +29,4 @@ web/out/
 # the two sample pages, which are free to share: see README.md
 !web/public/samples/blackjack-vol1-p39.jpg
 !web/public/samples/drawn.png
+.vercel

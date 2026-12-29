@@ -1,6 +1,6 @@
 # Status
 
-Phase 7, results and write-up: built and measured. The site is not online yet: it needs a Vercel login, which only the account's owner can do. It will show the two sample pages, with uploads off until Manga109 agrees to the weights being published.
+Phase 7, results and write-up: done. The site is live at [manga-sfx-reader.vercel.app](https://manga-sfx-reader.vercel.app). It shows the two sample pages, with uploads off until Manga109 agrees to the weights being published.
 
 **The thesis:** stage score and stage importance are different things, and importance depends on how often the stage fires. The lowest-scoring stage, linking, is nearly irrelevant, because only 177 links exist among 6,576 words.
 
