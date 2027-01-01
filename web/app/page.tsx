@@ -1,6 +1,7 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type CSSProperties, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FocusLines } from "./focus";
 import { compare, type Compared, type Status } from "./lib/compare";
 import { type Correction, loadLog, saveLog } from "./lib/corrections";
 import { centre, type Found, type PagePrediction, type ReaderName, type Region, toWords, type Word } from "./lib/predictions";
@@ -184,26 +185,32 @@ export default function Home() {
 
   return (
     <main>
-      <header>
-        <h1>Manga sound-effect reader</h1>
-        <p>Finds the hand-drawn sound effects on a manga page, reads them, and joins the pieces of split words. Click any word to see how it got there.</p>
-        <div className="controls">
-          {UPLOADS && (
-            <label className="button primary">
-              Upload a page
-              <input type="file" accept="image/*" onChange={upload} />
-            </label>
-          )}
-          <span>{UPLOADS ? "or try" : "Sample pages"}</span>
+      <header className="hero">
+        <FocusLines x={930} y={200} />
+        <div>
+          <h1>Manga <span>sound-effect</span> reader</h1>
+          <p>Finds the hand-drawn sound effects on a manga page, reads them, and joins the pieces of split words. Click any word to see how it got there.</p>
+        </div>
+        <p className="effect"><b lang="ja">プルルル</b> <span>“purururu”, a phone ringing</span></p>
+      </header>
+
+      <div className="controls">
+        {UPLOADS && (
+          <label className="button primary">
+            Upload a page
+            <input type="file" accept="image/*" onChange={upload} />
+          </label>
+        )}
+        <div className="samples" role="group" aria-label="Sample pages">
           {SAMPLES.map((s) => (
-            <button key={s.file} className="button" aria-pressed={page?.name === s.file} onClick={() => openSample(s.file)}>{s.label}</button>
+            <button key={s.file} aria-pressed={page?.name === s.file} onClick={() => openSample(s.file)}>{s.label}</button>
           ))}
         </div>
         <p className="note">{UPLOADS
           ? "Your page stays on your device. The models run in your browser, and the first upload downloads 324 MB of them."
           : "The models ran on these two pages beforehand. The thresholds, joining rules and comparisons run live as you change them. You can't upload your own page here, because the models were trained on Manga109 images and are not published."}</p>
-        {error && <p role="alert">{error}</p>}
-      </header>
+      </div>
+      {error && <p role="alert">{error}</p>}
 
       <div className="reader">
         <figure className="sheet">
@@ -213,9 +220,10 @@ export default function Home() {
               {missing.map((r) => <polygon key={`m${r.id}`} className="region missing" points={r.polygon.join(" ")}><title>{`Missed here. The other found: ${r.text}`}</title></polygon>)}
               {regions.map(({ region: r, status }) => (
                 <polygon key={r.id} className={`region ${status}${hovered === r.id || lit.has(r.id) ? " active" : ""}`} points={r.polygon.join(" ")}
-                  onMouseEnter={() => setHovered(r.id)} onMouseLeave={() => setHovered(undefined)} onClick={() => show(r.id)}><title>{textOf(r)}</title></polygon>
+                  onMouseEnter={() => setHovered(r.id)} onMouseLeave={() => setHovered(undefined)} onClick={() => show(r.id)} role="img" aria-label={textOf(r)} />
               ))}
               {words.filter((w) => w.regions.length > 1).map((w) => <polyline key={w.key} className="join" points={w.regions.map(centre).join(" ")} />)}
+              {regions.filter(({ region: r }) => hovered === r.id || lit.has(r.id)).map(({ region: r }) => <Tag key={`t${r.id}`} region={r} text={textOf(r)} page={page} />)}
             </svg>
           )}
           {page?.name === "blackjack-vol1-p39.jpg" && (
@@ -225,6 +233,7 @@ export default function Home() {
         </figure>
 
         <div className="side">
+          <section className="panel">
           {sample && (
             <Choice name="against" legend="Compare the fine-tuned reader with" value={against} onChange={(v) => { setAgainst(v); setTraced(undefined); }}
               options={[{ id: "baseline", label: "COO authors, precomputed" }, { id: "released", label: "manga-ocr as released" }]} />
@@ -233,14 +242,15 @@ export default function Home() {
             options={[{ id: "tuned", label: NAMES.tuned }, { id: other, label: NAMES[other] }]} />
           <p>{ABOUT[shown]}</p>
           <p className="status" aria-live="polite">{stage && `${stage}…`}</p>
+          </section>
 
           {found && (
-            <fieldset className="sliders" disabled={shown === "baseline"}>
-              <legend>Thresholds</legend>
+            <fieldset className="sliders panel" disabled={shown === "baseline"}>
+              <legend className="sr">Thresholds</legend>
               <label>Detection confidence, at least <output>{Math.round(confidence * 100)}%</output>
-                <input type="range" min={FLOOR} max={0.95} step={0.01} value={confidence} onChange={(e) => setConfidence(Number(e.target.value))} /></label>
+                <input type="range" min={FLOOR} max={0.95} step={0.01} value={confidence} style={filled((confidence - FLOOR) / (0.95 - FLOOR))} onChange={(e) => setConfidence(Number(e.target.value))} /></label>
               <label>Overlap allowed <output>{overlap >= 1 ? "any" : `${Math.round(overlap * 100)}%`}</output>
-                <input type="range" min={0} max={1} step={0.01} value={overlap} onChange={(e) => setOverlap(Number(e.target.value))} /></label>
+                <input type="range" min={0} max={1} step={0.01} value={overlap} style={filled(overlap)} onChange={(e) => setOverlap(Number(e.target.value))} /></label>
               <p>{shown === "baseline" ? "The precomputed results were saved at one setting, so the sliders don't move them."
                 : "If two regions overlap by more than this share of the smaller, the less certain one goes. At the usual confidence they rarely do."}</p>
               {(confidence !== CONFIDENCE || overlap !== OVERLAP) && shown !== "baseline" &&
@@ -249,11 +259,17 @@ export default function Home() {
           )}
 
           {result && (
-            <>
-              <p className="totals" aria-live="polite"><b>{result.regions.length}</b> {result.regions.length === 1 ? "region" : "regions"}, <b>{words.length}</b> {words.length === 1 ? "word" : "words"}</p>
+            <section className="panel">
+              <p className="totals" aria-live="polite"><b>{result.regions.length}</b> {result.regions.length === 1 ? "region" : "regions"} <b>{words.length}</b> {words.length === 1 ? "word" : "words"}</p>
               <div ref={trace}>
                 {word && page && <Trace word={word} image={page.pixels} page={page} shown={shown} confidence={confidence} decisions={decisions} onClose={() => setTraced(undefined)} />}
               </div>
+              {rival && regions.length + missing.length > 0 && (
+                <div className="shares" aria-hidden="true">
+                  {(Object.keys(STATUS) as Status[]).map((s) => count(s) > 0 && <i key={s} className={s} style={{ flexGrow: count(s) }} />)}
+                  {missing.length > 0 && <i className="missing" style={{ flexGrow: missing.length }} />}
+                </div>
+              )}
               {rival && (
                 <ul className="key" aria-label="What the colours mean">
                   {(Object.keys(STATUS) as Status[]).map((s) => <li key={s}><i className={s} />{STATUS[s]}<b>{count(s)}</b></li>)}
@@ -278,12 +294,12 @@ export default function Home() {
                   </ul>
                 </>
               )}
-            </>
+            </section>
           )}
         </div>
       </div>
 
-      <section className="log" aria-labelledby="log">
+      <section className="log panel" aria-labelledby="log">
         <h2 id="log">Your corrections</h2>
         {log.length ? (
           <>
@@ -300,6 +316,24 @@ export default function Home() {
         ) : <p>None yet. The ones you save are kept in this browser and sent nowhere.</p>}
       </section>
     </main>
+  );
+}
+
+/** How full a slider's track is drawn. */
+const filled = (share: number) => ({ "--filled": `${share * 100}%` }) as CSSProperties;
+
+/** What a region says, lettered beside it on the page. */
+function Tag({ region, text, page }: { region: Region; text: string; page: { width: number; height: number } }) {
+  const size = page.width / 26, letters = [...(text || "nothing")];
+  const wide = letters.reduce((sum, c) => sum + (c.charCodeAt(0) < 256 ? 0.62 : 1), 0) * size + size;
+  const xs = region.polygon.map((p) => p[0]), top = Math.min(...region.polygon.map((p) => p[1]));
+  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const x = Math.max(0, Math.min(middle - wide / 2, page.width - wide)), y = Math.max(0, top - size * 1.9);
+  return (
+    <g className="tag" aria-hidden="true">
+      <rect x={x} y={y} width={wide} height={size * 1.7} />
+      <text x={x + wide / 2} y={y + size * 1.22} fontSize={size} textAnchor="middle" lang="ja">{letters.join("")}</text>
+    </g>
   );
 }
 
