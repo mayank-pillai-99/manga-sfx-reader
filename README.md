@@ -212,7 +212,7 @@ $P scripts/latency.py mine PAGES && data/baseline/.venv/bin/python scripts/laten
 | Licence | Made for this project, so no one else's rights are involved | The publisher's terms of use on that page, last revised 2017-08-31: free to copy, publish and adapt, commercially or not, if the title and author are shown |
 | Retrieved | Made 2026-12-28 | 2026-12-28 |
 
-The first page is drawn by code, stroke by stroke, with no font. It is not pen on paper. Neither page is from Manga109, and no Manga109 image is in this repository or on the site.
+The "Unfamiliar lettering" page is drawn by code, stroke by stroke, with no font. It is not pen on paper. Neither page is from Manga109, and no Manga109 image is in this repository or on the site.
 
 ## How scoring works
 

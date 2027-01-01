@@ -11,8 +11,8 @@ type Page = { name: string; url: string; pixels: OffscreenCanvas; width: number;
 type FromWorker = { turn: number; stage?: string; error?: string; reader?: ReaderName; found?: Found[]; timing?: object };
 
 const SAMPLES = [
-  { file: "drawn.png", label: "Unfamiliar lettering" },
   { file: "blackjack-vol1-p39.jpg", label: "Manga page" },
+  { file: "drawn.png", label: "Unfamiliar lettering" },
 ];
 const NAMES: Record<Shown, string> = { tuned: "Fine-tuned", released: "As released", baseline: "COO authors" };
 const ABOUT: Record<Shown, string> = {
